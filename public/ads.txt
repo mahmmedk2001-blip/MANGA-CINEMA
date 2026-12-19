@@ -1,2 +1,1 @@
-# MANGA CINEMA has not activated Google AdSense yet.
-# Add the authorized seller record after publisher account approval.
+google.com, pub-9343617714127211, DIRECT, f08c47fec0942fa0
