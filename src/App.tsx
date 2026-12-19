@@ -565,24 +565,37 @@ const INITIAL_ARTICLES = [
 // 3. API SERVICE LAYER (TMDB Proxy-Ready with Smart Cache & Error Handling)
 // ============================================================================
 const apiCache = new Map();
+const apiInFlight = new Map();
+const API_CACHE_TTL_MS = 5 * 60 * 1000;
+const API_CACHE_MAX_ENTRIES = 180;
 
 async function fetchFromTMDB(endpoint, params = {}) {
   const apiBase = import.meta.env.VITE_TMDB_API_BASE || "/api";
-  const normalized = endpoint.replace(/^\/+/, "");
-  const cacheKey = `${normalized}?${JSON.stringify(params)}`;
-  if (apiCache.has(cacheKey)) return apiCache.get(cacheKey);
-  try {
-    const query = new URLSearchParams(params).toString();
-    const response = await fetch(`${apiBase}/tmdb/${normalized}${query ? "?" + query : ""}`, { signal: AbortSignal.timeout(9000) });
-    if (!response.ok) throw new Error(`TMDB proxy HTTP ${response.status}`);
-    const data = await response.json();
-    apiCache.set(cacheKey, data);
-    if (apiCache.size > 250) apiCache.delete(apiCache.keys().next().value);
-    return data;
-  } catch (err) {
-    console.warn("TMDB proxy unavailable; using fallback catalog.", err.message);
-    return null;
-  }
+  const normalized = String(endpoint).replace(/^\/+|\/+$/g, "");
+  const stableParams: Record<string, string> = {};
+  Object.keys(params).sort().forEach((key) => { const value = params[key]; if (value !== undefined && value !== null && value !== "") stableParams[key] = String(value); });
+  const query = new URLSearchParams(stableParams).toString();
+  const cacheKey = normalized + "?" + query;
+  const cached = apiCache.get(cacheKey);
+  if (cached && Date.now() - cached.savedAt < API_CACHE_TTL_MS) return cached.data;
+  if (cached) apiCache.delete(cacheKey);
+  if (apiInFlight.has(cacheKey)) return apiInFlight.get(cacheKey);
+  const request = (async () => {
+    try {
+      const response = await fetch(apiBase + "/tmdb/" + normalized + (query ? "?" + query : ""), { signal: AbortSignal.timeout(10000), headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("TMDB proxy HTTP " + response.status);
+      const data = await response.json();
+      if (!data || typeof data !== "object") throw new Error("Invalid TMDB response");
+      apiCache.set(cacheKey, { data, savedAt: Date.now() });
+      if (apiCache.size > API_CACHE_MAX_ENTRIES) { const oldestKey = apiCache.keys().next().value; if (oldestKey) apiCache.delete(oldestKey); }
+      return data;
+    } catch (err) {
+      console.warn("TMDB request failed; using fallback catalog.", err instanceof Error ? err.message : "unknown error");
+      return null;
+    } finally { apiInFlight.delete(cacheKey); }
+  })();
+  apiInFlight.set(cacheKey, request);
+  return request;
 }
 
 function mapTMDBMedia(item, mediaType, language, category = "popular") {
@@ -816,7 +829,8 @@ export default function App() {
   const [watchlist, setWatchlist] = useState(() => {
     try {
       const saved = localStorage.getItem("manga_cinema_watchlist");
-      return saved ? JSON.parse(saved) : [];
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item === "object" && (typeof item.id === "string" || typeof item.id === "number")) : [];
     } catch {
       return [];
     }
