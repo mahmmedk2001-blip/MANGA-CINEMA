@@ -162,3 +162,11 @@ footer .inline-flex.items-center.gap-2 { border-color:rgba(131,207,195,.2); back
 @media (prefers-reduced-motion:reduce) {
   .mc-brand-mark,.group.relative.flex.flex-col.rounded-2xl.overflow-hidden.bg-zinc-900\/80 img { transition:none !important; }
 }
+/* Application recovery UI: a render failure should not leave a blank screen. */
+.mc-crash-screen { min-height:100vh; display:grid; place-items:center; padding:24px; background:radial-gradient(ellipse at 50% 0%,rgba(224,82,91,.14),transparent 48%),#101820; color:#eef5f4; }
+.mc-crash-card { width:min(100%,480px); padding:36px; border:1px solid rgba(180,229,220,.16); border-radius:24px; background:rgba(20,32,39,.92); box-shadow:0 24px 80px rgba(0,0,0,.35); text-align:center; }
+.mc-crash-card img { margin:0 auto 20px; }
+.mc-crash-kicker { display:block; color:#ef858b; font-size:10px; letter-spacing:.18em; font-weight:800; }
+.mc-crash-card h1 { margin:14px 0 10px; font-size:26px; font-weight:800; }
+.mc-crash-card p { color:#a9babd; line-height:1.9; font-size:14px; }
+.mc-crash-card button { margin-top:22px; min-height:46px; padding:0 24px; border-radius:13px; background:linear-gradient(135deg,#e0525b,#bd3546); color:white; font-weight:700; }

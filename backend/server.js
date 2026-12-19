@@ -7,6 +7,7 @@ import rateLimit from 'express-rate-limit';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 
 const app = express();
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -23,6 +24,11 @@ const CACHE_MAX_ENTRIES = 500;
 const API_CACHE_CONTROL = 'public, max-age=60, stale-while-revalidate=240';
 
 app.disable('x-powered-by');
+app.use((req, res, next) => {
+  req.requestId = randomUUID();
+  res.setHeader('X-Request-Id', req.requestId);
+  next();
+});
 app.use(compression({ threshold: 1024, level: 6 }));
 app.use(helmet({
   // Firebase Auth popup needs the opener relationship preserved across Google sign-in.
@@ -49,9 +55,16 @@ if (process.env.CORS_ORIGIN) {
   app.use(cors({ origin: origins }));
 }
 app.use(express.json({ limit: '32kb' }));
-app.use('/api', rateLimit({ windowMs: 60_000, limit: 90, standardHeaders: 'draft-7', legacyHeaders: false }));
+app.use('/api', rateLimit({
+  windowMs: 60_000,
+  limit: 90,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: (req, res) => res.status(429).json({ error: 'Too many requests. Please wait and try again.', requestId: req.requestId })
+}));
 
 app.get('/api/health', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
   res.json({ ok: true, service: 'manga-cinema-api', tmdbConfigured: Boolean(TMDB_API_KEY) });
 });
 
@@ -165,6 +178,14 @@ app.use(express.static(distDir, {
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'Not found.' });
   res.sendFile(resolve(distDir, 'index.html'), error => error && next(error));
+});
+
+app.use((error, req, res, _next) => {
+  const status = Number(error?.status || error?.statusCode || 500);
+  const safeStatus = status >= 400 && status < 600 ? status : 500;
+  console.error('MANGA CINEMA request failed:', { requestId: req.requestId, status: safeStatus, message: error?.message || 'unknown error' });
+  if (res.headersSent) return;
+  res.status(safeStatus).json({ error: safeStatus >= 500 ? 'An unexpected server error occurred.' : 'The request could not be processed.', requestId: req.requestId });
 });
 
 app.listen(PORT, '0.0.0.0', () => {
