@@ -787,7 +787,12 @@ const TrailerModal = ({ trailerId, title, onClose, t, loading, error, lang }) =>
 // ============================================================================
 export default function App() {
   const [lang, setLang] = useState("ar");
-  const [route, setRoute] = useState("home"); // home, movies, tv, people, news, watchlist, admin, detail, person, article, about, contact, privacy, terms, dmca, credits
+  const [route, setRoute] = useState(() => {
+    const path = window.location.pathname.replace(/\/+$/, "") || "/";
+    const page = path.split("/").filter(Boolean)[0] || "home";
+    const publicRoutes = ["home", "movies", "tv", "people", "news", "watchlist", "about", "contact", "privacy", "terms", "dmca", "credits"];
+    return publicRoutes.includes(page) ? page : "home";
+  }); // URL-aware public routes
   const [selectedItem, setSelectedItem] = useState(null);
   const [selectedPerson, setSelectedPerson] = useState(null);
   const [selectedArticle, setSelectedArticle] = useState(null);
@@ -1081,7 +1086,20 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+
+  useEffect(() => {
+    const handleRoutePop = () => {
+      const page = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/")[0] || "home";
+      const publicRoutes = ["home", "movies", "tv", "people", "news", "watchlist", "about", "contact", "privacy", "terms", "dmca", "credits"];
+      setRoute(publicRoutes.includes(page) ? page : "home");
+    };
+    window.addEventListener("popstate", handleRoutePop);
+    return () => window.removeEventListener("popstate", handleRoutePop);
+  }, []);
   const navigate = (target) => {
+    const publicRoutes = ["home", "movies", "tv", "people", "news", "watchlist", "about", "contact", "privacy", "terms", "dmca", "credits"];
+    const nextPath = publicRoutes.includes(target) && target !== "home" ? "/" + target : "/";
+    if (window.location.pathname !== nextPath) window.history.pushState({ route: target }, "", nextPath);
     setRoute(target);
     setSearchQuery("");
     setMobileMenuOpen(false);
