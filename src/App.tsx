@@ -823,14 +823,14 @@ export default function App() {
       const saved = localStorage.getItem("manga_cinema_settings");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed === "object") { delete parsed.tmdbApiKey; if (!parsed.contactEmail || parsed.contactEmail.endsWith(".example")) parsed.contactEmail = "mahmmedk2001@gmail.com"; }
+        if (parsed && typeof parsed === "object") { delete parsed.tmdbApiKey; if (!parsed.contactEmail || parsed.contactEmail.endsWith(".example")) parsed.contactEmail = "mahmmedk2001@gmail.com"; parsed.heroAutoRotate ??= true; parsed.heroIntervalSeconds ??= 7; parsed.siteTagline ??= "Your cinematic story starts here"; parsed.accentTheme ??= "teal"; }
         return parsed;
       }
       return {
             adsEnabled: false,
             publisherId: "", // Empty placeholder by default for AdSense compliance
             seoTitle: "MANGA CINEMA - اكتشف أحدث الأفلام والمسلسلات والنجوم",
-            contactEmail: "mahmmedk2001@gmail.com"
+            contactEmail: "mahmmedk2001@gmail.com", heroAutoRotate: true, heroIntervalSeconds: 7, siteTagline: "Your cinematic story starts here", accentTheme: "teal"
           };
     } catch {
       return {
@@ -1026,7 +1026,11 @@ export default function App() {
   const allTV = useMemo(() => (liveTV.length > 0 ? liveTV : SEED_TV), [liveTV]);
   const allMedia = useMemo(() => [...allMovies, ...allTV], [allMovies, allTV]);
 
-  const heroMovie = allMovies[0] || SEED_MOVIES[0];
+  const heroMovies = useMemo(() => { const candidates = allMovies.filter((movie) => movie.backdrop_path && movie.title_en); return (candidates.length ? candidates : SEED_MOVIES).slice(0, 8); }, [allMovies]);
+  const [heroIndex, setHeroIndex] = useState(0);
+  useEffect(() => { setHeroIndex(0); }, [heroMovies.length]);
+  useEffect(() => { if (!siteSettings.heroAutoRotate || heroMovies.length < 2) return; const timer = window.setInterval(() => setHeroIndex((current) => (current + 1) % heroMovies.length), Math.max(4, Number(siteSettings.heroIntervalSeconds) || 7) * 1000); return () => window.clearInterval(timer); }, [heroMovies.length, siteSettings.heroAutoRotate, siteSettings.heroIntervalSeconds]);
+  const heroMovie = heroMovies[heroIndex % heroMovies.length] || SEED_MOVIES[0];
 
   const filteredByGenre = useMemo(() => {
     if (!activeGenre) return allMovies;
@@ -1223,15 +1227,17 @@ export default function App() {
   const renderHome = () => (
     <div className="space-y-14 pb-16">
       {/* CINEMATIC HERO SECTION */}
-      <section className="relative min-h-[78vh] w-full flex items-end overflow-hidden">
+      <section className="relative min-h-[78vh] w-full flex items-end overflow-hidden mc-hero">
         <img
+          key={heroMovie.id}
           src={heroMovie.backdrop_path || "/images/backdrop-fallback.svg"}
           alt={lang === "ar" ? heroMovie.title_ar : heroMovie.title_en}
-          className="absolute inset-0 w-full h-full object-cover object-center scale-105"
+          className="absolute inset-0 w-full h-full object-cover object-center scale-105 mc-hero-image"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/60 to-black/30" />
         <div className={`absolute inset-0 bg-gradient-to-${isRTL ? "l" : "r"} from-[#09090b]/90 via-[#09090b]/40 to-transparent`} />
 
+        <div className="absolute z-20 top-24 end-5 sm:end-10 flex items-center gap-2"><button type="button" aria-label="Previous featured title" onClick={() => setHeroIndex((i) => (i - 1 + heroMovies.length) % heroMovies.length)} className="mc-hero-control">\u2039</button><button type="button" aria-label="Next featured title" onClick={() => setHeroIndex((i) => (i + 1) % heroMovies.length)} className="mc-hero-control">\u203a</button></div>
         <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-16 pt-32">
           <div className="max-w-2xl space-y-5">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-xs font-bold tracking-wide backdrop-blur-md">
@@ -1864,6 +1870,8 @@ export default function App() {
             </div>
           )}
 
+          {adminTab === "appearance" && (<div className="grid gap-5 lg:grid-cols-2"><section className="mc-settings-card space-y-5"><h3 className="text-lg font-bold text-white">{"Site identity"}</h3><label className="block space-y-2"><span className="text-sm text-zinc-300">{"Tagline"}</span><input value={siteSettings.siteTagline || ""} onChange={(e) => setSiteSettings({ ...siteSettings, siteTagline: e.target.value })} maxLength={90} className="mc-input w-full" /></label><label className="block space-y-2"><span className="text-sm text-zinc-300">{"Contact email"}</span><input type="email" value={siteSettings.contactEmail || ""} onChange={(e) => setSiteSettings({ ...siteSettings, contactEmail: e.target.value })} className="mc-input w-full" /></label><label className="block space-y-2"><span className="text-sm text-zinc-300">{"SEO title"}</span><input value={siteSettings.seoTitle || ""} onChange={(e) => setSiteSettings({ ...siteSettings, seoTitle: e.target.value })} maxLength={70} className="mc-input w-full" /></label></section><section className="mc-settings-card space-y-5"><h3 className="text-lg font-bold text-white">{"Featured carousel"}</h3><label className="flex items-center justify-between gap-4"><span className="text-sm text-zinc-200">{"Auto-rotate featured titles"}</span><input type="checkbox" checked={siteSettings.heroAutoRotate !== false} onChange={(e) => setSiteSettings({ ...siteSettings, heroAutoRotate: e.target.checked })} className="w-5 h-5 accent-teal-400" /></label><label className="block space-y-2"><span className="text-sm text-zinc-300">{"Slide duration"}</span><select value={siteSettings.heroIntervalSeconds || 7} onChange={(e) => setSiteSettings({ ...siteSettings, heroIntervalSeconds: Number(e.target.value) })} className="mc-input w-full"><option value={5}>5</option><option value={7}>7</option><option value={9}>9</option><option value={12}>12</option></select></label><p className="text-sm text-teal-100">{"Visitors can navigate with arrows and slide dots."}</p></section><div className="lg:col-span-2 flex justify-end"><button onClick={() => showToast("Appearance preferences saved on this browser.")} className="mc-primary-button">{"Save settings"}</button></div></div>)}
+
           {adminTab === "api" && (
             <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-5">
               <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 leading-relaxed">
@@ -1895,13 +1903,7 @@ export default function App() {
 
   const renderLegalPage = (type) => {
     const contentMap = {
-      about: {
-        title: t.legal.about,
-        body:
-          lang === "ar"
-            ? "MANGA CINEMA هي منصة عربية وعالمية حديثة لاكتشاف الأفلام، المسلسلات، والممثلين، مع مقالات ومراجعات سينمائية أصلية، وتجربة تصفح سريعة وآمنة ومتجاوبة مع جميع الأجهزة."
-            : "MANGA CINEMA is a modern bilingual platform dedicated to discovering movies, TV series, and actors, complemented by original film criticism and editorial insights."
-      },
+      about: { title: t.legal.about, body: lang === "ar" ? "MANGA CINEMA \u0645\u0646\u0635\u0629 \u0633\u064a\u0646\u0645\u0627\u0626\u064a\u0629 \u0645\u0633\u062a\u0642\u0644\u0629 \u0623\u0633\u0633\u0647\u0627 \u0648\u0637\u0648\u0651\u0631\u0647\u0627 Mahmmed Khalil\u060c \u0627\u0646\u0637\u0644\u0627\u0642\u064b\u0627 \u0645\u0646 \u0634\u063a\u0641\u0647 \u0628\u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0648\u0627\u0644\u062a\u0642\u0646\u064a\u0629 \u0648\u062a\u062c\u0631\u0628\u0629 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645. \u062a\u062c\u0645\u0639 \u0627\u0644\u0645\u0646\u0635\u0629 \u0628\u064a\u0627\u0646\u0627\u062a \u062a\u0639\u0631\u064a\u0641\u064a\u0629 \u0639\u0646 \u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0648\u0627\u0644\u0645\u0633\u0644\u0633\u0644\u0627\u062a \u0648\u0627\u0644\u0646\u062c\u0648\u0645\u060c \u0648\u062a\u0633\u0627\u0639\u062f \u0627\u0644\u0632\u0648\u0627\u0631 \u0639\u0644\u0649 \u0627\u0643\u062a\u0634\u0627\u0641 \u0623\u0639\u0645\u0627\u0644 \u062c\u062f\u064a\u062f\u0629 \u0648\u0645\u062a\u0627\u0628\u0639\u0629 \u062a\u0641\u0627\u0635\u064a\u0644\u0647\u0627 \u0648\u0645\u0631\u0627\u062c\u0639\u0627\u062a\u0647\u0627 \u0648\u0645\u0642\u0627\u0637\u0639\u0647\u0627 \u0627\u0644\u062a\u0631\u0648\u064a\u062c\u064a\u0629 \u0627\u0644\u0631\u0633\u0645\u064a\u0629. \u0647\u062f\u0641\u0646\u0627 \u062a\u0642\u062f\u064a\u0645 \u062a\u062c\u0631\u0628\u0629 \u0639\u0631\u0628\u064a\u0629 \u0623\u0646\u064a\u0642\u0629 \u0648\u0633\u0647\u0644\u0629\u060c \u0628\u0627\u0647\u062a\u0645\u0627\u0645 \u0628\u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0648\u0627\u062d\u062a\u0631\u0627\u0645 \u0644\u062d\u0642\u0648\u0642 \u0627\u0644\u0645\u0644\u0643\u064a\u0629 \u0627\u0644\u0641\u0643\u0631\u064a\u0629. \u0644\u0627 \u062a\u0633\u062a\u0636\u064a\u0641 \u0627\u0644\u0645\u0646\u0635\u0629 \u0645\u0644\u0641\u0627\u062a \u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0648\u0644\u0627 \u062a\u0648\u0641\u0651\u0631 \u0628\u062b\u064b\u0627 \u063a\u064a\u0631 \u0645\u0635\u0631\u062d \u0628\u0647." : "MANGA CINEMA is an independent cinema discovery platform founded and developed by Mahmmed Khalil, bringing together a passion for movies, technology, and thoughtful user experience. It helps visitors discover films, series, and talent through catalog information, editorial features, and official promotional videos. Our goal is to make exploring cinema feel clear, welcoming, and beautifully organized while respecting intellectual property. The platform does not host or distribute movie files." },
       privacy: {
         title: t.legal.privacy,
         body:
