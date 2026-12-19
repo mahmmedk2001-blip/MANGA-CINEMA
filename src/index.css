@@ -170,3 +170,31 @@ footer .inline-flex.items-center.gap-2 { border-color:rgba(131,207,195,.2); back
 .mc-crash-card h1 { margin:14px 0 10px; font-size:26px; font-weight:800; }
 .mc-crash-card p { color:#a9babd; line-height:1.9; font-size:14px; }
 .mc-crash-card button { margin-top:22px; min-height:46px; padding:0 24px; border-radius:13px; background:linear-gradient(135deg,#e0525b,#bd3546); color:white; font-weight:700; }
+
+/* MANGA CINEMA / cinematic hero refresh */
+.mc-hero { min-height:clamp(620px,82vh,900px) !important; isolation:isolate; background:#071116; border-bottom:1px solid rgba(173,220,214,.08); }
+.mc-hero-ambient { position:absolute; inset:-8%; z-index:0; background:radial-gradient(ellipse at 72% 35%,rgba(49,128,132,.28),transparent 48%),linear-gradient(135deg,#0b171d,#14272e 58%,#201a25); filter:blur(24px); }
+.mc-hero-image { object-position:center 30%; animation:mcHeroCinematic 1.15s cubic-bezier(.2,.7,.2,1) both; filter:saturate(.92) contrast(1.08); }
+.mc-hero > .absolute.bg-gradient-to-t { z-index:1; background:linear-gradient(0deg,#080d11 0%,rgba(8,13,17,.88) 8%,rgba(8,13,17,.48) 42%,rgba(8,13,17,.08) 76%) !important; }
+.mc-hero > .absolute[class*="bg-gradient-to-"] { pointer-events:none; }
+.mc-hero > .relative.z-10 { position:relative; z-index:2; padding-top:clamp(11rem,20vh,15rem); padding-bottom:clamp(6rem,10vh,8rem); }
+.mc-hero > .relative.z-10 > div { max-width:min(680px,100%); }
+.mc-hero h1 { max-width:12ch; font-size:clamp(2.7rem,6.4vw,5.6rem); line-height:1.02; letter-spacing:-.045em; text-wrap:balance; text-shadow:0 10px 45px rgba(0,0,0,.55); }
+.mc-hero p { max-width:58ch; color:rgba(231,241,241,.84) !important; text-shadow:0 2px 16px rgba(0,0,0,.5); }
+.mc-hero-navigation { position:absolute; z-index:4; inset-inline:0; bottom:clamp(24px,4vw,48px); display:flex; align-items:center; gap:22px; width:min(1280px,calc(100% - 48px)); margin-inline:auto; }
+.mc-hero-pagination { display:flex; align-items:center; gap:7px; }
+.mc-hero-dot { width:26px; height:4px; padding:0; border:0; border-radius:20px; background:rgba(230,245,242,.34); overflow:hidden; cursor:pointer; transition:width .35s ease,background .35s ease; }
+.mc-hero-dot span { display:block; width:100%; height:100%; border-radius:inherit; background:#a5e0d5; transform:scaleX(0); transform-origin:left; }
+.mc-hero-dot.is-active { width:54px; background:rgba(230,245,242,.22); }
+.mc-hero-dot.is-active span { transform:scaleX(1); transition:transform .45s ease; }
+.mc-hero-count { display:flex; align-items:center; gap:9px; color:rgba(224,239,237,.55); font-size:11px; font-weight:800; letter-spacing:.12em; }
+.mc-hero-count span { color:#d9f4ef; }
+.mc-hero-count i { display:block; width:22px; height:1px; background:rgba(217,244,239,.4); }
+.mc-hero-arrows { display:flex; gap:8px; margin-inline-start:auto; }
+.mc-hero-arrows button { display:grid; place-items:center; width:42px; height:42px; border:1px solid rgba(225,244,240,.24); border-radius:50%; color:#e6f5f2; background:rgba(8,22,27,.42); backdrop-filter:blur(14px); transition:background .2s ease,border-color .2s ease,transform .2s ease; }
+.mc-hero-arrows button:hover { background:rgba(155,216,206,.2); border-color:rgba(155,216,206,.7); transform:translateY(-2px); }
+.mc-hero-arrows svg { width:17px; height:17px; }
+@keyframes mcHeroCinematic { from { opacity:.35; transform:scale(1.075); filter:blur(5px) saturate(.7); } to { opacity:1; transform:scale(1); filter:blur(0) saturate(.92) contrast(1.08); } }
+@media (max-width:768px) { .mc-hero { min-height:690px !important; } .mc-hero > .relative.z-10 { padding-top:10rem; padding-bottom:7rem; } .mc-hero-navigation { width:calc(100% - 32px); bottom:22px; gap:13px; } .mc-hero-arrows button { width:38px; height:38px; } }
+@media (max-width:480px) { .mc-hero { min-height:660px !important; } .mc-hero h1 { font-size:2.65rem; } .mc-hero-navigation { gap:10px; } .mc-hero-dot { width:17px; } .mc-hero-dot.is-active { width:34px; } .mc-hero-count { font-size:10px; } }
+@media (prefers-reduced-motion:reduce) { .mc-hero-image,.mc-hero-dot span { animation:none !important; transition:none !important; } }

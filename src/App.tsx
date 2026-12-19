@@ -1259,12 +1259,16 @@ export default function App() {
   const renderHome = () => (
     <div className="space-y-14 pb-16">
       {/* CINEMATIC HERO SECTION */}
-      <section className="relative min-h-[78vh] w-full flex items-end overflow-hidden mc-hero">
+      <section className="relative min-h-[78vh] w-full flex items-end overflow-hidden mc-hero" aria-roledescription="carousel" aria-label={lang === "ar" ? "??????? ???????" : "Featured titles"}>
+        <div className="mc-hero-ambient" aria-hidden="true" />
         <img
           key={heroMovie.id}
           src={heroMovie.backdrop_path || "/images/backdrop-fallback.svg"}
           alt={lang === "ar" ? heroMovie.title_ar : heroMovie.title_en}
-          className="absolute inset-0 w-full h-full object-cover object-center scale-105 mc-hero-image"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover object-center mc-hero-image"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/60 to-black/30" />
         <div className={`absolute inset-0 bg-gradient-to-${isRTL ? "l" : "r"} from-[#09090b]/90 via-[#09090b]/40 to-transparent`} />
@@ -1333,6 +1337,19 @@ export default function App() {
                 <span>{isWishlisted(heroMovie) ? t.hero.inWatchlist : t.hero.addToWatchlist}</span>
               </button>
             </div>
+          </div>
+        </div>
+
+        <div className="mc-hero-navigation" dir="ltr">
+          <div className="mc-hero-pagination" role="group" aria-label={lang === "ar" ? "?????? ????? ??????" : "Choose featured title"}>
+            {heroMovies.map((movie, index) => (
+              <button key={movie.id} type="button" className={`mc-hero-dot ${index === heroIndex ? "is-active" : ""}`} onClick={() => setHeroIndex(index)} aria-label={lang === "ar" ? `??? ${movie.title_ar}` : `Show ${movie.title_en}`} aria-current={index === heroIndex ? "true" : undefined}><span /></button>
+            ))}
+          </div>
+          <div className="mc-hero-count"><span>{String(heroIndex + 1).padStart(2, "0")}</span><i />{String(heroMovies.length).padStart(2, "0")}</div>
+          <div className="mc-hero-arrows">
+            <button type="button" onClick={() => setHeroIndex((heroIndex - 1 + heroMovies.length) % heroMovies.length)} aria-label={lang === "ar" ? "??????" : "Previous featured title"}><ChevronLeft /></button>
+            <button type="button" onClick={() => setHeroIndex((heroIndex + 1) % heroMovies.length)} aria-label={lang === "ar" ? "??????" : "Next featured title"}><ChevronRight /></button>
           </div>
         </div>
       </section>
