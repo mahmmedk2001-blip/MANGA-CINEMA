@@ -1,4 +1,4 @@
-const CACHE_TTL_MS = 10 * 60 * 1000;
+﻿const CACHE_TTL_MS = 10 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 500;
 const cache = new Map();
 const inflight = new Map();
@@ -104,6 +104,10 @@ export default {
     if (url.pathname.startsWith("/api/")) {
       return responseWithSecurity(Response.json({ error: "Not found." }, { status: 404 }));
     }
+    if (url.pathname === "/googleccce1d37db8725a1.html") {
+      const body = "google-site-verification: googleccce1d37db8725a1.html";
+      return responseWithSecurity(new Response(body, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } }));
+    }
     if (url.pathname === "/robots.txt") {
       const siteUrl = (env.SITE_URL || url.origin).replace(/\/+$/, "");
       const body = "User-agent: *\nAllow: /\nSitemap: " + siteUrl + "/sitemap.xml\n";
@@ -136,3 +140,5 @@ export default {
     return responseWithSecurity(assetResponse);
   }
 };
+
+
