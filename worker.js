@@ -1,4 +1,4 @@
-﻿const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_TTL_MS = 10 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 500;
 const cache = new Map();
 const inflight = new Map();
@@ -89,6 +89,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const method = request.method.toUpperCase();
+    const origin = request.headers.get("Origin") || "";
+    const allowedOrigin = origin === (env.SITE_ORIGIN || "https://manga-cinema.vercel.app") ? origin : "";
+    if (url.pathname.startsWith("/api/") && method === "OPTIONS") {
+      const headers = new Headers({ "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400", "Vary": "Origin" });
+      if (allowedOrigin) headers.set("Access-Control-Allow-Origin", allowedOrigin);
+      return responseWithSecurity(new Response(null, { status: allowedOrigin ? 204 : 403, headers }));
+    }
     if (method !== "GET" && method !== "HEAD") {
       return responseWithSecurity(new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } }));
     }
@@ -99,7 +106,14 @@ export default {
     if (url.pathname.startsWith("/api/tmdb/")) {
       const count = Number(request.headers.get("CF-Connecting-IP") ? 1 : 1);
       void count;
-      return responseWithSecurity(await tmdbProxy(url, env));
+      const apiResponse = await tmdbProxy(url, env);
+      const headers = new Headers(apiResponse.headers);
+      headers.set("Vary", "Origin");
+      if (allowedOrigin) {
+        headers.set("Access-Control-Allow-Origin", allowedOrigin);
+        headers.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
+      }
+      return responseWithSecurity(new Response(apiResponse.body, { status: apiResponse.status, headers }));
     }
     if (url.pathname.startsWith("/api/")) {
       return responseWithSecurity(Response.json({ error: "Not found." }, { status: 404 }));
