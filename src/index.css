@@ -91,3 +91,15 @@ body { background-image: radial-gradient(ellipse at 50% -18%, rgba(131, 207, 195
 .mc-settings-footer > span { color:#7d9692; font-size:10px; font-weight:800; letter-spacing:.16em; }
 @keyframes mcFaqIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
 @media(max-width:640px) { .mc-settings-heading { align-items:flex-start; flex-direction:column; } .mc-settings-footer { align-items:stretch; flex-direction:column; } .mc-settings-footer button { width:100%; } .mc-faq-answer { padding:0 18px 19px 18px; } .mc-faq-card summary { padding:16px; gap:10px; } }
+/* Secondary cinematic red accent: restrained highlights, not a full theme replacement. */
+:root { --mc-accent-red: #e0525b; --mc-accent-red-soft: rgba(224, 82, 91, .13); }
+.mc-primary-button { background: linear-gradient(135deg, #e0525b, #bd3546); color: #fff; box-shadow: 0 8px 24px rgba(189, 53, 70, .18); }
+.mc-primary-button:hover { background: linear-gradient(135deg, #f06a72, #d34353); }
+.mc-eyebrow { color: #ef858b; }
+.mc-live-badge { border-color: rgba(224, 82, 91, .25); background: rgba(224, 82, 91, .08); color: #f29aa0; }
+.mc-live-badge i { background: #e0525b; box-shadow: 0 0 12px rgba(224, 82, 91, .75); }
+.mc-settings-icon { border-color: rgba(224, 82, 91, .22); background: rgba(224, 82, 91, .10); color: #f08a91; }
+.mc-settings-heading { background: radial-gradient(ellipse at 100% 0%, rgba(224,82,91,.13), transparent 55%), linear-gradient(130deg, rgba(35,52,61,.92), rgba(17,29,36,.94)); }
+.mc-faq-card[open] { border-color: rgba(224,82,91,.42); background: linear-gradient(120deg, rgba(63,39,47,.62), rgba(18,30,37,.94)); }
+.mc-faq-number { color: #ef858b; }
+.mc-faq-card[open] .mc-faq-plus { background: rgba(224,82,91,.14); color: #f29aa0; }
