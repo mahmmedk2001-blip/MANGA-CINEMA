@@ -1237,7 +1237,6 @@ export default function App() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/60 to-black/30" />
         <div className={`absolute inset-0 bg-gradient-to-${isRTL ? "l" : "r"} from-[#09090b]/90 via-[#09090b]/40 to-transparent`} />
 
-        <div className="absolute z-20 top-24 end-5 sm:end-10 flex items-center gap-2"><button type="button" aria-label="Previous featured title" onClick={() => setHeroIndex((i) => (i - 1 + heroMovies.length) % heroMovies.length)} className="mc-hero-control">\u2039</button><button type="button" aria-label="Next featured title" onClick={() => setHeroIndex((i) => (i + 1) % heroMovies.length)} className="mc-hero-control">\u203a</button></div>
         <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-16 pt-32">
           <div className="max-w-2xl space-y-5">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-xs font-bold tracking-wide backdrop-blur-md">
@@ -1870,7 +1869,24 @@ export default function App() {
             </div>
           )}
 
-          {adminTab === "appearance" && (<div className="grid gap-5 lg:grid-cols-2"><section className="mc-settings-card space-y-5"><h3 className="text-lg font-bold text-white">{"Site identity"}</h3><label className="block space-y-2"><span className="text-sm text-zinc-300">{"Tagline"}</span><input value={siteSettings.siteTagline || ""} onChange={(e) => setSiteSettings({ ...siteSettings, siteTagline: e.target.value })} maxLength={90} className="mc-input w-full" /></label><label className="block space-y-2"><span className="text-sm text-zinc-300">{"Contact email"}</span><input type="email" value={siteSettings.contactEmail || ""} onChange={(e) => setSiteSettings({ ...siteSettings, contactEmail: e.target.value })} className="mc-input w-full" /></label><label className="block space-y-2"><span className="text-sm text-zinc-300">{"SEO title"}</span><input value={siteSettings.seoTitle || ""} onChange={(e) => setSiteSettings({ ...siteSettings, seoTitle: e.target.value })} maxLength={70} className="mc-input w-full" /></label></section><section className="mc-settings-card space-y-5"><h3 className="text-lg font-bold text-white">{"Featured carousel"}</h3><label className="flex items-center justify-between gap-4"><span className="text-sm text-zinc-200">{"Auto-rotate featured titles"}</span><input type="checkbox" checked={siteSettings.heroAutoRotate !== false} onChange={(e) => setSiteSettings({ ...siteSettings, heroAutoRotate: e.target.checked })} className="w-5 h-5 accent-teal-400" /></label><label className="block space-y-2"><span className="text-sm text-zinc-300">{"Slide duration"}</span><select value={siteSettings.heroIntervalSeconds || 7} onChange={(e) => setSiteSettings({ ...siteSettings, heroIntervalSeconds: Number(e.target.value) })} className="mc-input w-full"><option value={5}>5</option><option value={7}>7</option><option value={9}>9</option><option value={12}>12</option></select></label><p className="text-sm text-teal-100">{"Visitors can navigate with arrows and slide dots."}</p></section><div className="lg:col-span-2 flex justify-end"><button onClick={() => showToast("Appearance preferences saved on this browser.")} className="mc-primary-button">{"Save settings"}</button></div></div>)}
+          {adminTab === "appearance" && (
+            <div className="space-y-6">
+              <div className="mc-settings-heading"><div><span className="mc-eyebrow">DESIGN STUDIO</span><h2 className="text-2xl font-black text-white mt-2">مركز تخصيص المظهر</h2><p className="text-sm text-zinc-400 mt-2">اضبط هوية الموقع وحركة الواجهة من مكان واحد.</p></div><span className="mc-live-badge"><i /> LIVE SETTINGS</span></div>
+              <div className="grid gap-5 xl:grid-cols-2">
+                <section className="mc-settings-card space-y-5"><div className="mc-settings-card-title"><span className="mc-settings-icon">✦</span><div><h3>هوية المنصة</h3><p>الاسم والتواصل ومظهر المحتوى.</p></div></div>
+                  <label className="mc-field"><span>العبارة التعريفية</span><input value={siteSettings.siteTagline || ""} onChange={(e) => setSiteSettings({ ...siteSettings, siteTagline: e.target.value })} maxLength={90} className="mc-input w-full" placeholder="Your cinematic story starts here" /></label>
+                  <label className="mc-field"><span>بريد التواصل</span><input type="email" value={siteSettings.contactEmail || ""} onChange={(e) => setSiteSettings({ ...siteSettings, contactEmail: e.target.value })} className="mc-input w-full" /></label>
+                  <label className="mc-field"><span>SEO Title</span><input value={siteSettings.seoTitle || ""} onChange={(e) => setSiteSettings({ ...siteSettings, seoTitle: e.target.value })} maxLength={70} className="mc-input w-full" /></label>
+                </section>
+                <section className="mc-settings-card space-y-5"><div className="mc-settings-card-title"><span className="mc-settings-icon">◎</span><div><h3>الفيلم المميز</h3><p>تحكم في العرض التلقائي للأفلام.</p></div></div>
+                  <label className="mc-toggle-row"><span><strong>تبديل تلقائي</strong><small>انتقال بين الأفلام المميزة تلقائيًا.</small></span><input type="checkbox" checked={siteSettings.heroAutoRotate !== false} onChange={(e) => setSiteSettings({ ...siteSettings, heroAutoRotate: e.target.checked })} /></label>
+                  <label className="mc-field"><span>مدة ظهور كل فيلم</span><select value={siteSettings.heroIntervalSeconds || 7} onChange={(e) => setSiteSettings({ ...siteSettings, heroIntervalSeconds: Number(e.target.value) })} className="mc-input w-full"><option value={5}>5 ثوانٍ</option><option value={7}>7 ثوانٍ</option><option value={9}>9 ثوانٍ</option><option value={12}>12 ثانية</option></select></label>
+                  <div className="mc-settings-note">التغييرات تُطبّق مباشرة على المعاينة وتُحفظ في هذا المتصفح.</div>
+                </section>
+              </div>
+              <div className="mc-settings-footer"><span>نسخة MANGA CINEMA ELITE</span><button onClick={() => showToast("تم حفظ الإعدادات محليًا") } className="mc-primary-button">حفظ الإعدادات</button></div>
+            </div>
+          )}
 
           {adminTab === "api" && (
             <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-5">
@@ -1903,7 +1919,7 @@ export default function App() {
 
   const renderLegalPage = (type) => {
     const contentMap = {
-      about: { title: t.legal.about, body: lang === "ar" ? "MANGA CINEMA \u0645\u0646\u0635\u0629 \u0633\u064a\u0646\u0645\u0627\u0626\u064a\u0629 \u0645\u0633\u062a\u0642\u0644\u0629 \u0623\u0633\u0633\u0647\u0627 \u0648\u0637\u0648\u0651\u0631\u0647\u0627 Mahmmed Khalil\u060c \u0627\u0646\u0637\u0644\u0627\u0642\u064b\u0627 \u0645\u0646 \u0634\u063a\u0641\u0647 \u0628\u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0648\u0627\u0644\u062a\u0642\u0646\u064a\u0629 \u0648\u062a\u062c\u0631\u0628\u0629 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645. \u062a\u062c\u0645\u0639 \u0627\u0644\u0645\u0646\u0635\u0629 \u0628\u064a\u0627\u0646\u0627\u062a \u062a\u0639\u0631\u064a\u0641\u064a\u0629 \u0639\u0646 \u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0648\u0627\u0644\u0645\u0633\u0644\u0633\u0644\u0627\u062a \u0648\u0627\u0644\u0646\u062c\u0648\u0645\u060c \u0648\u062a\u0633\u0627\u0639\u062f \u0627\u0644\u0632\u0648\u0627\u0631 \u0639\u0644\u0649 \u0627\u0643\u062a\u0634\u0627\u0641 \u0623\u0639\u0645\u0627\u0644 \u062c\u062f\u064a\u062f\u0629 \u0648\u0645\u062a\u0627\u0628\u0639\u0629 \u062a\u0641\u0627\u0635\u064a\u0644\u0647\u0627 \u0648\u0645\u0631\u0627\u062c\u0639\u0627\u062a\u0647\u0627 \u0648\u0645\u0642\u0627\u0637\u0639\u0647\u0627 \u0627\u0644\u062a\u0631\u0648\u064a\u062c\u064a\u0629 \u0627\u0644\u0631\u0633\u0645\u064a\u0629. \u0647\u062f\u0641\u0646\u0627 \u062a\u0642\u062f\u064a\u0645 \u062a\u062c\u0631\u0628\u0629 \u0639\u0631\u0628\u064a\u0629 \u0623\u0646\u064a\u0642\u0629 \u0648\u0633\u0647\u0644\u0629\u060c \u0628\u0627\u0647\u062a\u0645\u0627\u0645 \u0628\u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0648\u0627\u062d\u062a\u0631\u0627\u0645 \u0644\u062d\u0642\u0648\u0642 \u0627\u0644\u0645\u0644\u0643\u064a\u0629 \u0627\u0644\u0641\u0643\u0631\u064a\u0629. \u0644\u0627 \u062a\u0633\u062a\u0636\u064a\u0641 \u0627\u0644\u0645\u0646\u0635\u0629 \u0645\u0644\u0641\u0627\u062a \u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0648\u0644\u0627 \u062a\u0648\u0641\u0651\u0631 \u0628\u062b\u064b\u0627 \u063a\u064a\u0631 \u0645\u0635\u0631\u062d \u0628\u0647." : "MANGA CINEMA is an independent cinema discovery platform founded and developed by Mahmmed Khalil, bringing together a passion for movies, technology, and thoughtful user experience. It helps visitors discover films, series, and talent through catalog information, editorial features, and official promotional videos. Our goal is to make exploring cinema feel clear, welcoming, and beautifully organized while respecting intellectual property. The platform does not host or distribute movie files." },
+      about: { title: t.legal.about, body: lang === "ar" ? "MANGA CINEMA منصة سينمائية مستقلة أسسها وطوّرها Mahmmed Khalil، انطلاقًا من شغفه بالأفلام والتقنية وتجربة المستخدم. تجمع المنصة بيانات تعريفية عن الأفلام والمسلسلات والنجوم، وتساعد الزوار على اكتشاف أعمال جديدة ومتابعة تفاصيلها ومراجعاتها ومقاطعها الترويجية الرسمية. هدفنا تقديم تجربة عربية أنيقة وسهلة، باهتمام بالتفاصيل واحترام لحقوق الملكية الفكرية. لا تستضيف المنصة ملفات الأفلام ولا توفّر بثًا غير مصرح به." : "MANGA CINEMA is an independent cinema discovery platform founded and developed by Mahmmed Khalil, bringing together a passion for movies, technology, and thoughtful user experience. It helps visitors discover films, series, and talent through catalog information, editorial features, and official promotional videos. Our goal is to make exploring cinema feel clear, welcoming, and beautifully organized while respecting intellectual property. The platform does not host or distribute movie files." },
       privacy: {
         title: t.legal.privacy,
         body:
@@ -1933,23 +1949,18 @@ export default function App() {
     };
 
     const page = contentMap[type] || contentMap.about;
-
+    const aboutFaq = [
+      { q: "ما هي MANGA CINEMA؟", a: "MANGA CINEMA منصة سينمائية لاكتشاف الأفلام والمسلسلات والتعرف على النجوم، مع تفاصيل وترشيحات تساعدك تختار ما تشاهده." },
+      { q: "من وراء المنصة؟", a: "أنا Mahmmed Khalil، مؤسس ومطوّر MANGA CINEMA. بدأت الفكرة من اهتمامي بالسينما والتكنولوجيا، ورغبتي في بناء تجربة عربية سهلة وأنيقة." },
+      { q: "من أين تأتي بيانات الأفلام؟", a: "نستخدم TMDB لجلب بيانات الكتالوج والصور والتقييمات. المنصة مش معتمدة من TMDB وليست مصدرًا رسميًا له." },
+      { q: "هل يمكنني مشاهدة الأفلام من الموقع؟", a: "الموقع مخصص للاكتشاف والمعلومات. لا نستضيف ملفات الأفلام أو نوفر بثًا مباشرًا لها، ونعرض التريلرات الرسمية من YouTube." },
+      { q: "إزاي أتواصل معنا؟", a: "من صفحة تواصل معنا يمكنك إرسال رسالة عبر بريدك الإلكتروني." }
+    ];
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 space-y-6">
-        <h1 className="text-3xl sm:text-4xl font-black text-white border-b border-zinc-800 pb-4">
-          {page.title}
-        </h1>
-        <p className="text-zinc-300 leading-loose text-base">{page.body}</p>
-        {type === "credits" && (
-          <div className="p-6 rounded-2xl bg-zinc-900 border border-amber-500/30 flex flex-col sm:flex-row items-center gap-5">
-            <div className="px-4 py-2 rounded-lg bg-[#0d253f] text-[#01b4e4] font-black tracking-widest text-xl shrink-0">
-              TMDB
-            </div>
-            <p className="text-sm text-zinc-200 font-medium">
-              "This product uses the TMDB API but is not endorsed or certified by TMDB."
-            </p>
-          </div>
-        )}
+      <div className="mc-legal-shell max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+        <div className="mb-9"><span className="mc-eyebrow">MANGA CINEMA / {type.toUpperCase()}</span><h1 className="text-3xl sm:text-4xl font-black text-white mt-3">{page.title}</h1>{type === "about" && <p className="text-zinc-400 mt-3">احكايتنا في أسئلة وإجابات.</p>}</div>
+        {type === "about" ? <div className="space-y-3">{aboutFaq.map((item, index) => <details key={item.q} className="mc-faq-card" open={index === 0}><summary><span className="mc-faq-number">0{index + 1}</span><span className="flex-1">{item.q}</span><span className="mc-faq-plus" aria-hidden="true">+</span></summary><div className="mc-faq-answer">{item.a}</div></details>)}</div> : <div className="mc-legal-card"><p className="text-zinc-300 leading-loose text-base">{page.body}</p></div>}
+        {type === "credits" && <div className="mt-5 mc-legal-card flex items-center gap-5"><div className="px-4 py-2 rounded-lg bg-[#0d253f] text-[#01b4e4] font-black tracking-widest text-xl">TMDB</div><p className="text-sm text-zinc-200 font-medium">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>}
       </div>
     );
   };
