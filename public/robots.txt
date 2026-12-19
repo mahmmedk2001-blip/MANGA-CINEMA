@@ -1,4 +1,3 @@
-User-agent: *
+﻿User-agent: *
 Allow: /
-
-# Add the production sitemap URL after the final domain is configured.
+Sitemap: https://manga-cinema.vercel.app/sitemap.xml
