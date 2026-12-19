@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+﻿import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Search, Play, Heart, Star, Film, Tv, Users, Newspaper, Settings, Shield,
   Globe, X, Menu, ChevronRight, ChevronLeft, Clock, Calendar, Award,
@@ -15,108 +15,108 @@ const firebaseConfigured = Boolean(import.meta.env.VITE_FIREBASE_API_KEY && impo
 const TRANSLATIONS = {
   ar: {
     brand: "MANGA CINEMA",
-    tagline: "منصتك السينمائية لاكتشاف الأفلام، المسلسلات، وعالم النجوم",
+    tagline: "Ù…Ù†ØµØªÙƒ Ø§Ù„Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠØ© Ù„Ø§ÙƒØªØ´Ø§Ù Ø§Ù„Ø£ÙÙ„Ø§Ù…ØŒ Ø§Ù„Ù…Ø³Ù„Ø³Ù„Ø§ØªØŒ ÙˆØ¹Ø§Ù„Ù… Ø§Ù„Ù†Ø¬ÙˆÙ…",
     nav: {
-      home: "الرئيسية",
-      movies: "الأفلام",
-      tv: "المسلسلات",
-      people: "الممثلون",
-      news: "الأخبار والمقالات",
-      watchlist: "المفضلة",
-      admin: "لوحة الإدارة"
+      home: "Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©",
+      movies: "Ø§Ù„Ø£ÙÙ„Ø§Ù…",
+      tv: "Ø§Ù„Ù…Ø³Ù„Ø³Ù„Ø§Øª",
+      people: "Ø§Ù„Ù…Ù…Ø«Ù„ÙˆÙ†",
+      news: "Ø§Ù„Ø£Ø®Ø¨Ø§Ø± ÙˆØ§Ù„Ù…Ù‚Ø§Ù„Ø§Øª",
+      watchlist: "Ø§Ù„Ù…ÙØ¶Ù„Ø©",
+      admin: "Ù„ÙˆØ­Ø© Ø§Ù„Ø¥Ø¯Ø§Ø±Ø©"
     },
-    searchPlaceholder: "ابحث عن فيلم، مسلسل، أو ممثل...",
+    searchPlaceholder: "Ø§Ø¨Ø­Ø« Ø¹Ù† ÙÙŠÙ„Ù…ØŒ Ù…Ø³Ù„Ø³Ù„ØŒ Ø£Ùˆ Ù…Ù…Ø«Ù„...",
     hero: {
-      watchTrailer: "شاهد التريلر",
-      details: "التفاصيل الكاملة",
-      addToWatchlist: "أضف للمفضلة",
-      inWatchlist: "في المفضلة",
-      featured: "اختيار سينمائي مميز"
+      watchTrailer: "Ø´Ø§Ù‡Ø¯ Ø§Ù„ØªØ±ÙŠÙ„Ø±",
+      details: "Ø§Ù„ØªÙØ§ØµÙŠÙ„ Ø§Ù„ÙƒØ§Ù…Ù„Ø©",
+      addToWatchlist: "Ø£Ø¶Ù Ù„Ù„Ù…ÙØ¶Ù„Ø©",
+      inWatchlist: "ÙÙŠ Ø§Ù„Ù…ÙØ¶Ù„Ø©",
+      featured: "Ø§Ø®ØªÙŠØ§Ø± Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠ Ù…Ù…ÙŠØ²"
     },
     sections: {
-      trending: "الرائج الآن",
-      latest: "أحدث الأفلام",
-      topRated: "الأعلى تقييمًا",
-      tvShows: "المسلسلات التلفزيونية",
-      genres: "تصفح حسب التصنيف",
-      allGenres: "الكل",
-      editorial: "أحدث المقالات والمراجعات الأصلية",
-      similar: "أعمال مشابهة قد تعجبك",
-      cast: "طاقم العمل والممثلون",
-      gallery: "معرض الصور والبوسترات",
-      filmography: "الأعمال الفنية"
+      trending: "Ø§Ù„Ø±Ø§Ø¦Ø¬ Ø§Ù„Ø¢Ù†",
+      latest: "Ø£Ø­Ø¯Ø« Ø§Ù„Ø£ÙÙ„Ø§Ù…",
+      topRated: "Ø§Ù„Ø£Ø¹Ù„Ù‰ ØªÙ‚ÙŠÙŠÙ…Ù‹Ø§",
+      tvShows: "Ø§Ù„Ù…Ø³Ù„Ø³Ù„Ø§Øª Ø§Ù„ØªÙ„ÙØ²ÙŠÙˆÙ†ÙŠØ©",
+      genres: "ØªØµÙØ­ Ø­Ø³Ø¨ Ø§Ù„ØªØµÙ†ÙŠÙ",
+      allGenres: "Ø§Ù„ÙƒÙ„",
+      editorial: "Ø£Ø­Ø¯Ø« Ø§Ù„Ù…Ù‚Ø§Ù„Ø§Øª ÙˆØ§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø§Øª Ø§Ù„Ø£ØµÙ„ÙŠØ©",
+      similar: "Ø£Ø¹Ù…Ø§Ù„ Ù…Ø´Ø§Ø¨Ù‡Ø© Ù‚Ø¯ ØªØ¹Ø¬Ø¨Ùƒ",
+      cast: "Ø·Ø§Ù‚Ù… Ø§Ù„Ø¹Ù…Ù„ ÙˆØ§Ù„Ù…Ù…Ø«Ù„ÙˆÙ†",
+      gallery: "Ù…Ø¹Ø±Ø¶ Ø§Ù„ØµÙˆØ± ÙˆØ§Ù„Ø¨ÙˆØ³ØªØ±Ø§Øª",
+      filmography: "Ø§Ù„Ø£Ø¹Ù…Ø§Ù„ Ø§Ù„ÙÙ†ÙŠØ©"
     },
     details: {
-      releaseDate: "تاريخ الإصدار",
-      runtime: "المدة",
-      rating: "التقييم",
-      language: "اللغة الأصلية",
-      director: "المخرج",
-      overview: "القصة",
-      seasons: "المواسم",
-      episodes: "الحلقات",
-      birthday: "تاريخ الميلاد",
-      birthplace: "مكان الميلاد",
-      biography: "السيرة الذاتية",
-      noTrailer: "عذرًا، التريلر الرسمي غير متوفر حاليًا لهذا العمل.",
-      minutes: "دقيقة",
-      back: "العودة"
+      releaseDate: "ØªØ§Ø±ÙŠØ® Ø§Ù„Ø¥ØµØ¯Ø§Ø±",
+      runtime: "Ø§Ù„Ù…Ø¯Ø©",
+      rating: "Ø§Ù„ØªÙ‚ÙŠÙŠÙ…",
+      language: "Ø§Ù„Ù„ØºØ© Ø§Ù„Ø£ØµÙ„ÙŠØ©",
+      director: "Ø§Ù„Ù…Ø®Ø±Ø¬",
+      overview: "Ø§Ù„Ù‚ØµØ©",
+      seasons: "Ø§Ù„Ù…ÙˆØ§Ø³Ù…",
+      episodes: "Ø§Ù„Ø­Ù„Ù‚Ø§Øª",
+      birthday: "ØªØ§Ø±ÙŠØ® Ø§Ù„Ù…ÙŠÙ„Ø§Ø¯",
+      birthplace: "Ù…ÙƒØ§Ù† Ø§Ù„Ù…ÙŠÙ„Ø§Ø¯",
+      biography: "Ø§Ù„Ø³ÙŠØ±Ø© Ø§Ù„Ø°Ø§ØªÙŠØ©",
+      noTrailer: "Ø¹Ø°Ø±Ù‹Ø§ØŒ Ø§Ù„ØªØ±ÙŠÙ„Ø± Ø§Ù„Ø±Ø³Ù…ÙŠ ØºÙŠØ± Ù…ØªÙˆÙØ± Ø­Ø§Ù„ÙŠÙ‹Ø§ Ù„Ù‡Ø°Ø§ Ø§Ù„Ø¹Ù…Ù„.",
+      minutes: "Ø¯Ù‚ÙŠÙ‚Ø©",
+      back: "Ø§Ù„Ø¹ÙˆØ¯Ø©"
     },
     watchlist: {
-      title: "قائمة المفضلة (Watchlist)",
-      emptyTitle: "قائمة المفضلة فارغة حاليًا",
-      emptyDesc: "ابدأ باستكشاف الأفلام والمسلسلات وأضف أعمالك المفضلة لتعود إليها في أي وقت.",
-      exploreBtn: "استكشف الأعمال"
+      title: "Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ù…ÙØ¶Ù„Ø© (Watchlist)",
+      emptyTitle: "Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ù…ÙØ¶Ù„Ø© ÙØ§Ø±ØºØ© Ø­Ø§Ù„ÙŠÙ‹Ø§",
+      emptyDesc: "Ø§Ø¨Ø¯Ø£ Ø¨Ø§Ø³ØªÙƒØ´Ø§Ù Ø§Ù„Ø£ÙÙ„Ø§Ù… ÙˆØ§Ù„Ù…Ø³Ù„Ø³Ù„Ø§Øª ÙˆØ£Ø¶Ù Ø£Ø¹Ù…Ø§Ù„Ùƒ Ø§Ù„Ù…ÙØ¶Ù„Ø© Ù„ØªØ¹ÙˆØ¯ Ø¥Ù„ÙŠÙ‡Ø§ ÙÙŠ Ø£ÙŠ ÙˆÙ‚Øª.",
+      exploreBtn: "Ø§Ø³ØªÙƒØ´Ù Ø§Ù„Ø£Ø¹Ù…Ø§Ù„"
     },
     search: {
-      resultsFor: "نتائج البحث عن:",
-      noResults: "لم يتم العثور على نتائج مطابقة لبحثك.",
-      clearSearch: "مسح البحث",
-      filterAll: "الكل",
-      filterMovies: "أفلام",
-      filterTV: "مسلسلات",
-      filterPeople: "ممثلون"
+      resultsFor: "Ù†ØªØ§Ø¦Ø¬ Ø§Ù„Ø¨Ø­Ø« Ø¹Ù†:",
+      noResults: "Ù„Ù… ÙŠØªÙ… Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„Ù‰ Ù†ØªØ§Ø¦Ø¬ Ù…Ø·Ø§Ø¨Ù‚Ø© Ù„Ø¨Ø­Ø«Ùƒ.",
+      clearSearch: "Ù…Ø³Ø­ Ø§Ù„Ø¨Ø­Ø«",
+      filterAll: "Ø§Ù„ÙƒÙ„",
+      filterMovies: "Ø£ÙÙ„Ø§Ù…",
+      filterTV: "Ù…Ø³Ù„Ø³Ù„Ø§Øª",
+      filterPeople: "Ù…Ù…Ø«Ù„ÙˆÙ†"
     },
     legal: {
-      about: "من نحن",
-      contact: "اتصل بنا",
-      privacy: "سياسة الخصوصية",
-      terms: "شروط الاستخدام",
-      dmca: "سياسة حقوق النشر (DMCA)",
-      credits: "اعتمادات TMDB"
+      about: "Ù…Ù† Ù†Ø­Ù†",
+      contact: "Ø§ØªØµÙ„ Ø¨Ù†Ø§",
+      privacy: "Ø³ÙŠØ§Ø³Ø© Ø§Ù„Ø®ØµÙˆØµÙŠØ©",
+      terms: "Ø´Ø±ÙˆØ· Ø§Ù„Ø§Ø³ØªØ®Ø¯Ø§Ù…",
+      dmca: "Ø³ÙŠØ§Ø³Ø© Ø­Ù‚ÙˆÙ‚ Ø§Ù„Ù†Ø´Ø± (DMCA)",
+      credits: "Ø§Ø¹ØªÙ…Ø§Ø¯Ø§Øª TMDB"
     },
     ads: {
-      placeholderLabel: "مساحة إعلانية مهيأة لـ Google AdSense",
-      disabledNote: "الإعلانات متوقفة لحين الموافقة وربط رقم الناشر وإعداد الموافقة على ملفات الارتباط"
+      placeholderLabel: "Ù…Ø³Ø§Ø­Ø© Ø¥Ø¹Ù„Ø§Ù†ÙŠØ© Ù…Ù‡ÙŠØ£Ø© Ù„Ù€ Google AdSense",
+      disabledNote: "Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†Ø§Øª Ù…ØªÙˆÙ‚ÙØ© Ù„Ø­ÙŠÙ† Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø© ÙˆØ±Ø¨Ø· Ø±Ù‚Ù… Ø§Ù„Ù†Ø§Ø´Ø± ÙˆØ¥Ø¹Ø¯Ø§Ø¯ Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø© Ø¹Ù„Ù‰ Ù…Ù„ÙØ§Øª Ø§Ù„Ø§Ø±ØªØ¨Ø§Ø·"
     },
     admin: {
-      title: "لوحة الإدارة الآمنة",
-      loginPrompt: "تسجيل دخول الإدارة غير مفعّل في النسخة الحالية.",
-      passwordPlaceholder: "كلمة المرور...",
-      loginBtn: "دخول",
-      logoutBtn: "تسجيل الخروج",
-      wrongPass: "كلمة المرور غير صحيحة!",
+      title: "Ù„ÙˆØ­Ø© Ø§Ù„Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ø¢Ù…Ù†Ø©",
+      loginPrompt: "ØªØ³Ø¬ÙŠÙ„ Ø¯Ø®ÙˆÙ„ Ø§Ù„Ø¥Ø¯Ø§Ø±Ø© ØºÙŠØ± Ù…ÙØ¹Ù‘Ù„ ÙÙŠ Ø§Ù„Ù†Ø³Ø®Ø© Ø§Ù„Ø­Ø§Ù„ÙŠØ©.",
+      passwordPlaceholder: "ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±...",
+      loginBtn: "Ø¯Ø®ÙˆÙ„",
+      logoutBtn: "ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬",
+      wrongPass: "ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± ØºÙŠØ± ØµØ­ÙŠØ­Ø©!",
       tabs: {
-        overview: "نظرة عامة",
-        articles: "إدارة المقالات",
-        ads: "إعدادات الإعلانات (AdSense)",
-        api: "إعدادات TMDB API و SEO"
+        overview: "Ù†Ø¸Ø±Ø© Ø¹Ø§Ù…Ø©",
+        articles: "Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…Ù‚Ø§Ù„Ø§Øª",
+        ads: "Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†Ø§Øª (AdSense)",
+        api: "Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª TMDB API Ùˆ SEO"
       }
     },
     footer: {
-      rights: "جميع الحقوق محفوظة © 2026 MANGA CINEMA.",
+      rights: "Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø­Ù‚ÙˆÙ‚ Ù…Ø­ÙÙˆØ¸Ø© Â© 2026 MANGA CINEMA.",
       tmdbNotice: "This product uses the TMDB API but is not endorsed or certified by TMDB.",
-      quickLinks: "روابط سريعة",
-      legalLinks: "القانونية والاعتمادات",
-      connect: "تواصل معنا"
+      quickLinks: "Ø±ÙˆØ§Ø¨Ø· Ø³Ø±ÙŠØ¹Ø©",
+      legalLinks: "Ø§Ù„Ù‚Ø§Ù†ÙˆÙ†ÙŠØ© ÙˆØ§Ù„Ø§Ø¹ØªÙ…Ø§Ø¯Ø§Øª",
+      connect: "ØªÙˆØ§ØµÙ„ Ù…Ø¹Ù†Ø§"
     },
     common: {
-      loading: "جاري التحميل...",
-      error: "حدث خطأ أثناء الاتصال بالخدمة. يرجى المحاولة لاحقًا.",
-      viewAll: "عرض الكل",
-      readMore: "اقرأ المقال",
-      saveChanges: "حفظ الإعدادات",
-      savedSuccess: "تم حفظ الإعدادات بنجاح!"
+      loading: "Ø¬Ø§Ø±ÙŠ Ø§Ù„ØªØ­Ù…ÙŠÙ„...",
+      error: "Ø­Ø¯Ø« Ø®Ø·Ø£ Ø£Ø«Ù†Ø§Ø¡ Ø§Ù„Ø§ØªØµØ§Ù„ Ø¨Ø§Ù„Ø®Ø¯Ù…Ø©. ÙŠØ±Ø¬Ù‰ Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø© Ù„Ø§Ø­Ù‚Ù‹Ø§.",
+      viewAll: "Ø¹Ø±Ø¶ Ø§Ù„ÙƒÙ„",
+      readMore: "Ø§Ù‚Ø±Ø£ Ø§Ù„Ù…Ù‚Ø§Ù„",
+      saveChanges: "Ø­ÙØ¸ Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª",
+      savedSuccess: "ØªÙ… Ø­ÙØ¸ Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø¨Ù†Ø¬Ø§Ø­!"
     }
   },
   en: {
@@ -210,7 +210,7 @@ const TRANSLATIONS = {
       }
     },
     footer: {
-      rights: "All rights reserved © 2026 MANGA CINEMA.",
+      rights: "All rights reserved Â© 2026 MANGA CINEMA.",
       tmdbNotice: "This product uses the TMDB API but is not endorsed or certified by TMDB.",
       quickLinks: "Quick Links",
       legalLinks: "Legal & Credits",
@@ -233,74 +233,74 @@ const TRANSLATIONS = {
 //    automatically when the user supplies a TMDB API Key in the Admin Panel.
 // ============================================================================
 const GENRES = [
-  { id: 28, ar: "أكشن", en: "Action" },
-  { id: 878, ar: "خيال علمي", en: "Sci-Fi" },
-  { id: 18, ar: "دراما", en: "Drama" },
-  { id: 53, ar: "إثارة وتشويق", en: "Thriller" },
-  { id: 12, ar: "مغامرة", en: "Adventure" },
-  { id: 16, ar: "أنيميشن", en: "Animation" },
-  { id: 80, ar: "جريمة", en: "Crime" }
+  { id: 28, ar: "Ø£ÙƒØ´Ù†", en: "Action" },
+  { id: 878, ar: "Ø®ÙŠØ§Ù„ Ø¹Ù„Ù…ÙŠ", en: "Sci-Fi" },
+  { id: 18, ar: "Ø¯Ø±Ø§Ù…Ø§", en: "Drama" },
+  { id: 53, ar: "Ø¥Ø«Ø§Ø±Ø© ÙˆØªØ´ÙˆÙŠÙ‚", en: "Thriller" },
+  { id: 12, ar: "Ù…ØºØ§Ù…Ø±Ø©", en: "Adventure" },
+  { id: 16, ar: "Ø£Ù†ÙŠÙ…ÙŠØ´Ù†", en: "Animation" },
+  { id: 80, ar: "Ø¬Ø±ÙŠÙ…Ø©", en: "Crime" }
 ];
 
 const SEED_PEOPLE = [
   {
     id: 525,
     name: "Christopher Nolan",
-    name_ar: "كريستوفر نولان",
+    name_ar: "ÙƒØ±ÙŠØ³ØªÙˆÙØ± Ù†ÙˆÙ„Ø§Ù†",
     role: "Director",
-    role_ar: "مخرج وكاتب سيناريو",
+    role_ar: "Ù…Ø®Ø±Ø¬ ÙˆÙƒØ§ØªØ¨ Ø³ÙŠÙ†Ø§Ø±ÙŠÙˆ",
     birthday: "1970-07-30",
     birthplace: "London, England, UK",
     profile_path: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80",
-    biography_ar: "مخرج وكاتب سيناريو ومنتج بريطاني-أمريكي، يُعد من أبرز المخرجين في السينما الحديثة، ويشتهر بأعماله المعقدة بصريًا وفلسفيًا مثل Inception وInterstellar وOppenheimer.",
+    biography_ar: "Ù…Ø®Ø±Ø¬ ÙˆÙƒØ§ØªØ¨ Ø³ÙŠÙ†Ø§Ø±ÙŠÙˆ ÙˆÙ…Ù†ØªØ¬ Ø¨Ø±ÙŠØ·Ø§Ù†ÙŠ-Ø£Ù…Ø±ÙŠÙƒÙŠØŒ ÙŠÙØ¹Ø¯ Ù…Ù† Ø£Ø¨Ø±Ø² Ø§Ù„Ù…Ø®Ø±Ø¬ÙŠÙ† ÙÙŠ Ø§Ù„Ø³ÙŠÙ†Ù…Ø§ Ø§Ù„Ø­Ø¯ÙŠØ«Ø©ØŒ ÙˆÙŠØ´ØªÙ‡Ø± Ø¨Ø£Ø¹Ù…Ø§Ù„Ù‡ Ø§Ù„Ù…Ø¹Ù‚Ø¯Ø© Ø¨ØµØ±ÙŠÙ‹Ø§ ÙˆÙÙ„Ø³ÙÙŠÙ‹Ø§ Ù…Ø«Ù„ Inception ÙˆInterstellar ÙˆOppenheimer.",
     biography_en: "British-American filmmaker known for his Hollywood blockbusters with complex storytelling, holding a reputation as one of the leading filmmakers of the 21st century."
   },
   {
     id: 1190668,
-    name: "Timothée Chalamet",
-    name_ar: "تيموثي شالاميه",
+    name: "TimothÃ©e Chalamet",
+    name_ar: "ØªÙŠÙ…ÙˆØ«ÙŠ Ø´Ø§Ù„Ø§Ù…ÙŠÙ‡",
     role: "Actor",
-    role_ar: "ممثل",
+    role_ar: "Ù…Ù…Ø«Ù„",
     birthday: "1995-12-27",
     birthplace: "New York City, USA",
     profile_path: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80",
-    biography_ar: "ممثل أمريكي-فرنسي شاب حقق شهرة عالمية بفضل أدائه الاستثنائي في أفلام مثل Dune وCall Me by Your Name وWonka.",
+    biography_ar: "Ù…Ù…Ø«Ù„ Ø£Ù…Ø±ÙŠÙƒÙŠ-ÙØ±Ù†Ø³ÙŠ Ø´Ø§Ø¨ Ø­Ù‚Ù‚ Ø´Ù‡Ø±Ø© Ø¹Ø§Ù„Ù…ÙŠØ© Ø¨ÙØ¶Ù„ Ø£Ø¯Ø§Ø¦Ù‡ Ø§Ù„Ø§Ø³ØªØ«Ù†Ø§Ø¦ÙŠ ÙÙŠ Ø£ÙÙ„Ø§Ù… Ù…Ø«Ù„ Dune ÙˆCall Me by Your Name ÙˆWonka.",
     biography_en: "American and French actor who rose to prominence with compelling dramatic and blockbuster performances in Dune, Interstellar, and Wonka."
   },
   {
     id: 505710,
     name: "Zendaya",
-    name_ar: "زيندايا",
+    name_ar: "Ø²ÙŠÙ†Ø¯Ø§ÙŠØ§",
     role: "Actress",
-    role_ar: "ممثلة ومغنية",
+    role_ar: "Ù…Ù…Ø«Ù„Ø© ÙˆÙ…ØºÙ†ÙŠØ©",
     birthday: "1996-09-01",
     birthplace: "Oakland, California, USA",
     profile_path: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
-    biography_ar: "ممثلة ومغنية أمريكية حاصلة على عدة جوائز إيمي، اشتهرت بأدوارها في سلسلة Dune وEuphoria وأفلام Spider-Man.",
+    biography_ar: "Ù…Ù…Ø«Ù„Ø© ÙˆÙ…ØºÙ†ÙŠØ© Ø£Ù…Ø±ÙŠÙƒÙŠØ© Ø­Ø§ØµÙ„Ø© Ø¹Ù„Ù‰ Ø¹Ø¯Ø© Ø¬ÙˆØ§Ø¦Ø² Ø¥ÙŠÙ…ÙŠØŒ Ø§Ø´ØªÙ‡Ø±Øª Ø¨Ø£Ø¯ÙˆØ§Ø±Ù‡Ø§ ÙÙŠ Ø³Ù„Ø³Ù„Ø© Dune ÙˆEuphoria ÙˆØ£ÙÙ„Ø§Ù… Spider-Man.",
     biography_en: "American actress and singer whose acclaimed performances span Dune, Euphoria, and the Spider-Man film series."
   },
   {
     id: 2037,
     name: "Cillian Murphy",
-    name_ar: "كيليان مورفي",
+    name_ar: "ÙƒÙŠÙ„ÙŠØ§Ù† Ù…ÙˆØ±ÙÙŠ",
     role: "Actor",
-    role_ar: "ممثل",
+    role_ar: "Ù…Ù…Ø«Ù„",
     birthday: "1976-05-25",
     birthplace: "Douglas, Cork, Ireland",
     profile_path: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
-    biography_ar: "ممثل أيرلندي قدير، فاز بجائزة الأوسكار لأفضل ممثل عن دوره في Oppenheimer، كما اشتهر بشخصية توماس شيلبي في مسلسل Peaky Blinders.",
+    biography_ar: "Ù…Ù…Ø«Ù„ Ø£ÙŠØ±Ù„Ù†Ø¯ÙŠ Ù‚Ø¯ÙŠØ±ØŒ ÙØ§Ø² Ø¨Ø¬Ø§Ø¦Ø²Ø© Ø§Ù„Ø£ÙˆØ³ÙƒØ§Ø± Ù„Ø£ÙØ¶Ù„ Ù…Ù…Ø«Ù„ Ø¹Ù† Ø¯ÙˆØ±Ù‡ ÙÙŠ OppenheimerØŒ ÙƒÙ…Ø§ Ø§Ø´ØªÙ‡Ø± Ø¨Ø´Ø®ØµÙŠØ© ØªÙˆÙ…Ø§Ø³ Ø´ÙŠÙ„Ø¨ÙŠ ÙÙŠ Ù…Ø³Ù„Ø³Ù„ Peaky Blinders.",
     biography_en: "Irish actor renowned for intense, nuanced performances in Oppenheimer, Peaky Blinders, Inception, and Dunkirk."
   },
   {
     id: 1245,
     name: "Rebecca Ferguson",
-    name_ar: "ريبيكا فيرجسون",
+    name_ar: "Ø±ÙŠØ¨ÙŠÙƒØ§ ÙÙŠØ±Ø¬Ø³ÙˆÙ†",
     role: "Actress",
-    role_ar: "ممثلة",
+    role_ar: "Ù…Ù…Ø«Ù„Ø©",
     birthday: "1983-10-19",
     birthplace: "Stockholm, Sweden",
     profile_path: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80",
-    biography_ar: "ممثلة سويدية تألقت في سلسلة Mission: Impossible وملحمة Dune ومسلسل الخيال العلمي Silo.",
+    biography_ar: "Ù…Ù…Ø«Ù„Ø© Ø³ÙˆÙŠØ¯ÙŠØ© ØªØ£Ù„Ù‚Øª ÙÙŠ Ø³Ù„Ø³Ù„Ø© Mission: Impossible ÙˆÙ…Ù„Ø­Ù…Ø© Dune ÙˆÙ…Ø³Ù„Ø³Ù„ Ø§Ù„Ø®ÙŠØ§Ù„ Ø§Ù„Ø¹Ù„Ù…ÙŠ Silo.",
     biography_en: "Swedish actress celebrated for her commanding screen presence in Dune, Mission: Impossible, and Silo."
   }
 ];
@@ -309,11 +309,11 @@ const SEED_MOVIES = [
   {
     id: 693134,
     media_type: "movie",
-    title_ar: "كثيب: الجزء الثاني (Dune: Part Two)",
+    title_ar: "ÙƒØ«ÙŠØ¨: Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø«Ø§Ù†ÙŠ (Dune: Part Two)",
     title_en: "Dune: Part Two",
-    tagline_ar: "ليعش المقاتلون.",
+    tagline_ar: "Ù„ÙŠØ¹Ø´ Ø§Ù„Ù…Ù‚Ø§ØªÙ„ÙˆÙ†.",
     tagline_en: "Long live the fighters.",
-    overview_ar: "يتحد بول أتريدس مع تشاني وفريمن بينما يسعى للانتقام من المتآمرين الذين دمروا عائلته. في مواجهة خيار بين حب حياته ومصير الكون المعروف، يسعى لمنع مستقبل مروع لا يستطيع سواه التنبؤ به.",
+    overview_ar: "ÙŠØªØ­Ø¯ Ø¨ÙˆÙ„ Ø£ØªØ±ÙŠØ¯Ø³ Ù…Ø¹ ØªØ´Ø§Ù†ÙŠ ÙˆÙØ±ÙŠÙ…Ù† Ø¨ÙŠÙ†Ù…Ø§ ÙŠØ³Ø¹Ù‰ Ù„Ù„Ø§Ù†ØªÙ‚Ø§Ù… Ù…Ù† Ø§Ù„Ù…ØªØ¢Ù…Ø±ÙŠÙ† Ø§Ù„Ø°ÙŠÙ† Ø¯Ù…Ø±ÙˆØ§ Ø¹Ø§Ø¦Ù„ØªÙ‡. ÙÙŠ Ù…ÙˆØ§Ø¬Ù‡Ø© Ø®ÙŠØ§Ø± Ø¨ÙŠÙ† Ø­Ø¨ Ø­ÙŠØ§ØªÙ‡ ÙˆÙ…ØµÙŠØ± Ø§Ù„ÙƒÙˆÙ† Ø§Ù„Ù…Ø¹Ø±ÙˆÙØŒ ÙŠØ³Ø¹Ù‰ Ù„Ù…Ù†Ø¹ Ù…Ø³ØªÙ‚Ø¨Ù„ Ù…Ø±ÙˆØ¹ Ù„Ø§ ÙŠØ³ØªØ·ÙŠØ¹ Ø³ÙˆØ§Ù‡ Ø§Ù„ØªÙ†Ø¨Ø¤ Ø¨Ù‡.",
     overview_en: "Follow the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a warpath of revenge against the conspirators who destroyed his family.",
     poster_path: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=85",
     backdrop_path: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=1600&q=85",
@@ -335,11 +335,11 @@ const SEED_MOVIES = [
   {
     id: 872585,
     media_type: "movie",
-    title_ar: "أوبنهايمر (Oppenheimer)",
+    title_ar: "Ø£ÙˆØ¨Ù†Ù‡Ø§ÙŠÙ…Ø± (Oppenheimer)",
     title_en: "Oppenheimer",
-    tagline_ar: "العالم يتغير إلى الأبد.",
+    tagline_ar: "Ø§Ù„Ø¹Ø§Ù„Ù… ÙŠØªØºÙŠØ± Ø¥Ù„Ù‰ Ø§Ù„Ø£Ø¨Ø¯.",
     tagline_en: "The world forever changes.",
-    overview_ar: "قصة العالم الأمريكي جيه. روبرت أوبنهايمر ودوره المحوري في تطوير القنبلة الذرية خلال الحرب العالمية الثانية، والتبعات الأخلاقية والنفسية التي لاحقته طوال حياته.",
+    overview_ar: "Ù‚ØµØ© Ø§Ù„Ø¹Ø§Ù„Ù… Ø§Ù„Ø£Ù…Ø±ÙŠÙƒÙŠ Ø¬ÙŠÙ‡. Ø±ÙˆØ¨Ø±Øª Ø£ÙˆØ¨Ù†Ù‡Ø§ÙŠÙ…Ø± ÙˆØ¯ÙˆØ±Ù‡ Ø§Ù„Ù…Ø­ÙˆØ±ÙŠ ÙÙŠ ØªØ·ÙˆÙŠØ± Ø§Ù„Ù‚Ù†Ø¨Ù„Ø© Ø§Ù„Ø°Ø±ÙŠØ© Ø®Ù„Ø§Ù„ Ø§Ù„Ø­Ø±Ø¨ Ø§Ù„Ø¹Ø§Ù„Ù…ÙŠØ© Ø§Ù„Ø«Ø§Ù†ÙŠØ©ØŒ ÙˆØ§Ù„ØªØ¨Ø¹Ø§Øª Ø§Ù„Ø£Ø®Ù„Ø§Ù‚ÙŠØ© ÙˆØ§Ù„Ù†ÙØ³ÙŠØ© Ø§Ù„ØªÙŠ Ù„Ø§Ø­Ù‚ØªÙ‡ Ø·ÙˆØ§Ù„ Ø­ÙŠØ§ØªÙ‡.",
     overview_en: "The story of J. Robert Oppenheimer's role in the development of the atomic bomb during World War II and the profound moral consequences that followed.",
     poster_path: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=600&q=85",
     backdrop_path: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1600&q=85",
@@ -360,11 +360,11 @@ const SEED_MOVIES = [
   {
     id: 157336,
     media_type: "movie",
-    title_ar: "بين النجوم (Interstellar)",
+    title_ar: "Ø¨ÙŠÙ† Ø§Ù„Ù†Ø¬ÙˆÙ… (Interstellar)",
     title_en: "Interstellar",
-    tagline_ar: "البشرية ولدت على الأرض، ولم يُكتب لها أن تموت هنا.",
+    tagline_ar: "Ø§Ù„Ø¨Ø´Ø±ÙŠØ© ÙˆÙ„Ø¯Øª Ø¹Ù„Ù‰ Ø§Ù„Ø£Ø±Ø¶ØŒ ÙˆÙ„Ù… ÙŠÙÙƒØªØ¨ Ù„Ù‡Ø§ Ø£Ù† ØªÙ…ÙˆØª Ù‡Ù†Ø§.",
     tagline_en: "Mankind was born on Earth. It was never meant to die here.",
-    overview_ar: "في مستقبل قريب تواجه فيه الأرض أزمة مناخية وغذائية خانقة، يسافر فريق من المستكشفين عبر ثقب دودي في الفضاء في محاولة لضمان بقاء الجنس البشري.",
+    overview_ar: "ÙÙŠ Ù…Ø³ØªÙ‚Ø¨Ù„ Ù‚Ø±ÙŠØ¨ ØªÙˆØ§Ø¬Ù‡ ÙÙŠÙ‡ Ø§Ù„Ø£Ø±Ø¶ Ø£Ø²Ù…Ø© Ù…Ù†Ø§Ø®ÙŠØ© ÙˆØºØ°Ø§Ø¦ÙŠØ© Ø®Ø§Ù†Ù‚Ø©ØŒ ÙŠØ³Ø§ÙØ± ÙØ±ÙŠÙ‚ Ù…Ù† Ø§Ù„Ù…Ø³ØªÙƒØ´ÙÙŠÙ† Ø¹Ø¨Ø± Ø«Ù‚Ø¨ Ø¯ÙˆØ¯ÙŠ ÙÙŠ Ø§Ù„ÙØ¶Ø§Ø¡ ÙÙŠ Ù…Ø­Ø§ÙˆÙ„Ø© Ù„Ø¶Ù…Ø§Ù† Ø¨Ù‚Ø§Ø¡ Ø§Ù„Ø¬Ù†Ø³ Ø§Ù„Ø¨Ø´Ø±ÙŠ.",
     overview_en: "The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel and conquer the vast distances involved in an interstellar voyage.",
     poster_path: "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=600&q=85",
     backdrop_path: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1600&q=85",
@@ -385,11 +385,11 @@ const SEED_MOVIES = [
   {
     id: 27205,
     media_type: "movie",
-    title_ar: "استهلال (Inception)",
+    title_ar: "Ø§Ø³ØªÙ‡Ù„Ø§Ù„ (Inception)",
     title_en: "Inception",
-    tagline_ar: "عقلك هو مسرح الجريمة.",
+    tagline_ar: "Ø¹Ù‚Ù„Ùƒ Ù‡Ùˆ Ù…Ø³Ø±Ø­ Ø§Ù„Ø¬Ø±ÙŠÙ…Ø©.",
     tagline_en: "Your mind is the scene of the crime.",
-    overview_ar: "لص محترف يتخصص في سرقة الأسرار التجارية من أعماق العقل الباطن أثناء حالة الحلم، يُكلَّف بمهمة شبه مستحيلة: زراعة فكرة جديدة داخل عقل أحد الأهداف.",
+    overview_ar: "Ù„Øµ Ù…Ø­ØªØ±Ù ÙŠØªØ®ØµØµ ÙÙŠ Ø³Ø±Ù‚Ø© Ø§Ù„Ø£Ø³Ø±Ø§Ø± Ø§Ù„ØªØ¬Ø§Ø±ÙŠØ© Ù…Ù† Ø£Ø¹Ù…Ø§Ù‚ Ø§Ù„Ø¹Ù‚Ù„ Ø§Ù„Ø¨Ø§Ø·Ù† Ø£Ø«Ù†Ø§Ø¡ Ø­Ø§Ù„Ø© Ø§Ù„Ø­Ù„Ù…ØŒ ÙŠÙÙƒÙ„Ù‘ÙŽÙ Ø¨Ù…Ù‡Ù…Ø© Ø´Ø¨Ù‡ Ù…Ø³ØªØ­ÙŠÙ„Ø©: Ø²Ø±Ø§Ø¹Ø© ÙÙƒØ±Ø© Ø¬Ø¯ÙŠØ¯Ø© Ø¯Ø§Ø®Ù„ Ø¹Ù‚Ù„ Ø£Ø­Ø¯ Ø§Ù„Ø£Ù‡Ø¯Ø§Ù.",
     overview_en: "Cobb, a skilled thief who commits corporate espionage by infiltrating the subconscious of his targets is offered a chance to regain his old life as payment for a task considered to be impossible.",
     poster_path: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=85",
     backdrop_path: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=1600&q=85",
@@ -409,11 +409,11 @@ const SEED_MOVIES = [
   {
     id: 940551,
     media_type: "movie",
-    title_ar: "الرحلة الأخيرة (The Midnight Horizon)",
+    title_ar: "Ø§Ù„Ø±Ø­Ù„Ø© Ø§Ù„Ø£Ø®ÙŠØ±Ø© (The Midnight Horizon)",
     title_en: "The Midnight Horizon",
-    tagline_ar: "عندما ينتهي الضوء، تبدأ الحقيقة.",
+    tagline_ar: "Ø¹Ù†Ø¯Ù…Ø§ ÙŠÙ†ØªÙ‡ÙŠ Ø§Ù„Ø¶ÙˆØ¡ØŒ ØªØ¨Ø¯Ø£ Ø§Ù„Ø­Ù‚ÙŠÙ‚Ø©.",
     tagline_en: "When the light fades, truth begins.",
-    overview_ar: "دراما خيال علمي مشوقة تدور حول طاقم محطة مراقبة فضائية يكتشف إشارة غامضة تعود من حافة المجموعة الشمسية، مما يجبرهم على إعادة التفكير في تاريخ البشرية.",
+    overview_ar: "Ø¯Ø±Ø§Ù…Ø§ Ø®ÙŠØ§Ù„ Ø¹Ù„Ù…ÙŠ Ù…Ø´ÙˆÙ‚Ø© ØªØ¯ÙˆØ± Ø­ÙˆÙ„ Ø·Ø§Ù‚Ù… Ù…Ø­Ø·Ø© Ù…Ø±Ø§Ù‚Ø¨Ø© ÙØ¶Ø§Ø¦ÙŠØ© ÙŠÙƒØªØ´Ù Ø¥Ø´Ø§Ø±Ø© ØºØ§Ù…Ø¶Ø© ØªØ¹ÙˆØ¯ Ù…Ù† Ø­Ø§ÙØ© Ø§Ù„Ù…Ø¬Ù…ÙˆØ¹Ø© Ø§Ù„Ø´Ù…Ø³ÙŠØ©ØŒ Ù…Ù…Ø§ ÙŠØ¬Ø¨Ø±Ù‡Ù… Ø¹Ù„Ù‰ Ø¥Ø¹Ø§Ø¯Ø© Ø§Ù„ØªÙÙƒÙŠØ± ÙÙŠ ØªØ§Ø±ÙŠØ® Ø§Ù„Ø¨Ø´Ø±ÙŠØ©.",
     overview_en: "A gripping sci-fi drama following the crew of a deep-space monitoring station who intercept an anomalous signal from the edge of the solar system.",
     poster_path: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=85",
     backdrop_path: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1600&q=85",
@@ -433,11 +433,11 @@ const SEED_MOVIES = [
   {
     id: 1022789,
     media_type: "movie",
-    title_ar: "أسطورة الساموراي الأخير (Crimson Blade)",
+    title_ar: "Ø£Ø³Ø·ÙˆØ±Ø© Ø§Ù„Ø³Ø§Ù…ÙˆØ±Ø§ÙŠ Ø§Ù„Ø£Ø®ÙŠØ± (Crimson Blade)",
     title_en: "Crimson Blade",
-    tagline_ar: "الشرف يُكتب بالصمت.",
+    tagline_ar: "Ø§Ù„Ø´Ø±Ù ÙŠÙÙƒØªØ¨ Ø¨Ø§Ù„ØµÙ…Øª.",
     tagline_en: "Honor is written in silence.",
-    overview_ar: "في عصر الإقطاع الياباني، يجد محارب وحيد نفسه مضطرًا لحماية قرية نائية من جيش من المرتزقة في معركة سينمائية بصرية مذهلة.",
+    overview_ar: "ÙÙŠ Ø¹ØµØ± Ø§Ù„Ø¥Ù‚Ø·Ø§Ø¹ Ø§Ù„ÙŠØ§Ø¨Ø§Ù†ÙŠØŒ ÙŠØ¬Ø¯ Ù…Ø­Ø§Ø±Ø¨ ÙˆØ­ÙŠØ¯ Ù†ÙØ³Ù‡ Ù…Ø¶Ø·Ø±Ù‹Ø§ Ù„Ø­Ù…Ø§ÙŠØ© Ù‚Ø±ÙŠØ© Ù†Ø§Ø¦ÙŠØ© Ù…Ù† Ø¬ÙŠØ´ Ù…Ù† Ø§Ù„Ù…Ø±ØªØ²Ù‚Ø© ÙÙŠ Ù…Ø¹Ø±ÙƒØ© Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠØ© Ø¨ØµØ±ÙŠØ© Ù…Ø°Ù‡Ù„Ø©.",
     overview_en: "In feudal Japan, a lone wandering warrior must defend a secluded mountain village against an advancing warlord in a visually stunning epic.",
     poster_path: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=85",
     backdrop_path: "https://images.unsplash.com/photo-1513106580091-1d82408b8cd6?auto=format&fit=crop&w=1600&q=85",
@@ -460,9 +460,9 @@ const SEED_TV = [
   {
     id: 60574,
     media_type: "tv",
-    title_ar: "بيكي بلايندرز (Peaky Blinders)",
+    title_ar: "Ø¨ÙŠÙƒÙŠ Ø¨Ù„Ø§ÙŠÙ†Ø¯Ø±Ø² (Peaky Blinders)",
     title_en: "Peaky Blinders",
-    overview_ar: "ملحمة عصابات بريطانية تدور أحداثها في برمنغهام بعد الحرب العالمية الأولى، تركز على عائلة شيلبي الطموحة وزعيمها الذكي والخطير توماس شيلبي.",
+    overview_ar: "Ù…Ù„Ø­Ù…Ø© Ø¹ØµØ§Ø¨Ø§Øª Ø¨Ø±ÙŠØ·Ø§Ù†ÙŠØ© ØªØ¯ÙˆØ± Ø£Ø­Ø¯Ø§Ø«Ù‡Ø§ ÙÙŠ Ø¨Ø±Ù…Ù†ØºÙ‡Ø§Ù… Ø¨Ø¹Ø¯ Ø§Ù„Ø­Ø±Ø¨ Ø§Ù„Ø¹Ø§Ù„Ù…ÙŠØ© Ø§Ù„Ø£ÙˆÙ„Ù‰ØŒ ØªØ±ÙƒØ² Ø¹Ù„Ù‰ Ø¹Ø§Ø¦Ù„Ø© Ø´ÙŠÙ„Ø¨ÙŠ Ø§Ù„Ø·Ù…ÙˆØ­Ø© ÙˆØ²Ø¹ÙŠÙ…Ù‡Ø§ Ø§Ù„Ø°ÙƒÙŠ ÙˆØ§Ù„Ø®Ø·ÙŠØ± ØªÙˆÙ…Ø§Ø³ Ø´ÙŠÙ„Ø¨ÙŠ.",
     overview_en: "A gangster family epic set in 1900s England, centering on a gang who sew razor blades in the peaks of their caps, and their fierce boss Tommy Shelby.",
     poster_path: "https://images.unsplash.com/photo-1509281373149-e957c6296406?auto=format&fit=crop&w=600&q=85",
     backdrop_path: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1600&q=85",
@@ -479,9 +479,9 @@ const SEED_TV = [
   {
     id: 125988,
     media_type: "tv",
-    title_ar: "سايلو (Silo)",
+    title_ar: "Ø³Ø§ÙŠÙ„Ùˆ (Silo)",
     title_en: "Silo",
-    overview_ar: "في مستقبل بائس وسام، يعيش آخر عشرة آلاف شخص على وجه الأرض داخل صومعة ضخمة تحت الأرض تحميهم من العالم الخارجي، لكن لا أحد يعرف لماذا ومتى بُنيت.",
+    overview_ar: "ÙÙŠ Ù…Ø³ØªÙ‚Ø¨Ù„ Ø¨Ø§Ø¦Ø³ ÙˆØ³Ø§Ù…ØŒ ÙŠØ¹ÙŠØ´ Ø¢Ø®Ø± Ø¹Ø´Ø±Ø© Ø¢Ù„Ø§Ù Ø´Ø®Øµ Ø¹Ù„Ù‰ ÙˆØ¬Ù‡ Ø§Ù„Ø£Ø±Ø¶ Ø¯Ø§Ø®Ù„ ØµÙˆÙ…Ø¹Ø© Ø¶Ø®Ù…Ø© ØªØ­Øª Ø§Ù„Ø£Ø±Ø¶ ØªØ­Ù…ÙŠÙ‡Ù… Ù…Ù† Ø§Ù„Ø¹Ø§Ù„Ù… Ø§Ù„Ø®Ø§Ø±Ø¬ÙŠØŒ Ù„ÙƒÙ† Ù„Ø§ Ø£Ø­Ø¯ ÙŠØ¹Ø±Ù Ù„Ù…Ø§Ø°Ø§ ÙˆÙ…ØªÙ‰ Ø¨ÙÙ†ÙŠØª.",
     overview_en: "In a ruined and toxic future, a community exists in a giant underground silo that plunges hundreds of stories deep.",
     poster_path: "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?auto=format&fit=crop&w=600&q=85",
     backdrop_path: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1600&q=85",
@@ -498,9 +498,9 @@ const SEED_TV = [
   {
     id: 85552,
     media_type: "tv",
-    title_ar: "يوفوريا (Euphoria)",
+    title_ar: "ÙŠÙˆÙÙˆØ±ÙŠØ§ (Euphoria)",
     title_en: "Euphoria",
-    overview_ar: "دراما بصرية جريئة تستكشف حياة مجموعة من الشباب وصراعاتهم مع الهوية، الصداقة، والبحث عن المعنى في عالم معاصر سريع الإيقاع.",
+    overview_ar: "Ø¯Ø±Ø§Ù…Ø§ Ø¨ØµØ±ÙŠØ© Ø¬Ø±ÙŠØ¦Ø© ØªØ³ØªÙƒØ´Ù Ø­ÙŠØ§Ø© Ù…Ø¬Ù…ÙˆØ¹Ø© Ù…Ù† Ø§Ù„Ø´Ø¨Ø§Ø¨ ÙˆØµØ±Ø§Ø¹Ø§ØªÙ‡Ù… Ù…Ø¹ Ø§Ù„Ù‡ÙˆÙŠØ©ØŒ Ø§Ù„ØµØ¯Ø§Ù‚Ø©ØŒ ÙˆØ§Ù„Ø¨Ø­Ø« Ø¹Ù† Ø§Ù„Ù…Ø¹Ù†Ù‰ ÙÙŠ Ø¹Ø§Ù„Ù… Ù…Ø¹Ø§ØµØ± Ø³Ø±ÙŠØ¹ Ø§Ù„Ø¥ÙŠÙ‚Ø§Ø¹.",
     overview_en: "A visually arresting drama following a group of high school students as they navigate identity, friendship, and love.",
     poster_path: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=600&q=85",
     backdrop_path: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1600&q=85",
@@ -519,44 +519,44 @@ const SEED_TV = [
 const INITIAL_ARTICLES = [
   {
     id: "art-1",
-    title_ar: "تحليل بصري: كيف أعاد فيلم Dune: Part Two تعريف سينما الخيال العلمي؟",
+    title_ar: "ØªØ­Ù„ÙŠÙ„ Ø¨ØµØ±ÙŠ: ÙƒÙŠÙ Ø£Ø¹Ø§Ø¯ ÙÙŠÙ„Ù… Dune: Part Two ØªØ¹Ø±ÙŠÙ Ø³ÙŠÙ†Ù…Ø§ Ø§Ù„Ø®ÙŠØ§Ù„ Ø§Ù„Ø¹Ù„Ù…ÙŠØŸ",
     title_en: "Visual Analysis: How Dune: Part Two Redefined Modern Sci-Fi Cinema",
-    category_ar: "تحليل سينمائي",
+    category_ar: "ØªØ­Ù„ÙŠÙ„ Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠ",
     category_en: "Film Analysis",
     date: "2026-12-10",
-    author: "فريق تحرير MANGA CINEMA",
+    author: "ÙØ±ÙŠÙ‚ ØªØ­Ø±ÙŠØ± MANGA CINEMA",
     image: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=900&q=80",
-    excerpt_ar: "قراءة نقدية في استخدام دينيس فيلنوف للمقياس البصري، هندسة الصوت، والإضاءة الطبيعية لخلق عالم صحراوي نابض بالحياة.",
+    excerpt_ar: "Ù‚Ø±Ø§Ø¡Ø© Ù†Ù‚Ø¯ÙŠØ© ÙÙŠ Ø§Ø³ØªØ®Ø¯Ø§Ù… Ø¯ÙŠÙ†ÙŠØ³ ÙÙŠÙ„Ù†ÙˆÙ Ù„Ù„Ù…Ù‚ÙŠØ§Ø³ Ø§Ù„Ø¨ØµØ±ÙŠØŒ Ù‡Ù†Ø¯Ø³Ø© Ø§Ù„ØµÙˆØªØŒ ÙˆØ§Ù„Ø¥Ø¶Ø§Ø¡Ø© Ø§Ù„Ø·Ø¨ÙŠØ¹ÙŠØ© Ù„Ø®Ù„Ù‚ Ø¹Ø§Ù„Ù… ØµØ­Ø±Ø§ÙˆÙŠ Ù†Ø§Ø¨Ø¶ Ø¨Ø§Ù„Ø­ÙŠØ§Ø©.",
     excerpt_en: "A critical look at Denis Villeneuve's mastery of visual scale, sound design, and natural lighting to build a living desert epic.",
-    content_ar: "استطاع فيلم Dune: Part Two أن يحقق المعادلة الصعبة بين ضخامة الإنتاج الهوليوودي والعمق الفني السينمائي. اعتمد المخرج دينيس فيلنوف ومدير التصوير غريغ فريزر على التصوير الحقيقي في الصحراء وتقنيات IMAX لإشعار المشاهد بهيبة الطبيعة وضآلة الإنسان أمامها، مع توظيف موسيقى هانز زيمر كعنصر درامي حي يرفع التوتر في كل مشهد.",
+    content_ar: "Ø§Ø³ØªØ·Ø§Ø¹ ÙÙŠÙ„Ù… Dune: Part Two Ø£Ù† ÙŠØ­Ù‚Ù‚ Ø§Ù„Ù…Ø¹Ø§Ø¯Ù„Ø© Ø§Ù„ØµØ¹Ø¨Ø© Ø¨ÙŠÙ† Ø¶Ø®Ø§Ù…Ø© Ø§Ù„Ø¥Ù†ØªØ§Ø¬ Ø§Ù„Ù‡ÙˆÙ„ÙŠÙˆÙˆØ¯ÙŠ ÙˆØ§Ù„Ø¹Ù…Ù‚ Ø§Ù„ÙÙ†ÙŠ Ø§Ù„Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠ. Ø§Ø¹ØªÙ…Ø¯ Ø§Ù„Ù…Ø®Ø±Ø¬ Ø¯ÙŠÙ†ÙŠØ³ ÙÙŠÙ„Ù†ÙˆÙ ÙˆÙ…Ø¯ÙŠØ± Ø§Ù„ØªØµÙˆÙŠØ± ØºØ±ÙŠØº ÙØ±ÙŠØ²Ø± Ø¹Ù„Ù‰ Ø§Ù„ØªØµÙˆÙŠØ± Ø§Ù„Ø­Ù‚ÙŠÙ‚ÙŠ ÙÙŠ Ø§Ù„ØµØ­Ø±Ø§Ø¡ ÙˆØªÙ‚Ù†ÙŠØ§Øª IMAX Ù„Ø¥Ø´Ø¹Ø§Ø± Ø§Ù„Ù…Ø´Ø§Ù‡Ø¯ Ø¨Ù‡ÙŠØ¨Ø© Ø§Ù„Ø·Ø¨ÙŠØ¹Ø© ÙˆØ¶Ø¢Ù„Ø© Ø§Ù„Ø¥Ù†Ø³Ø§Ù† Ø£Ù…Ø§Ù…Ù‡Ø§ØŒ Ù…Ø¹ ØªÙˆØ¸ÙŠÙ Ù…ÙˆØ³ÙŠÙ‚Ù‰ Ù‡Ø§Ù†Ø² Ø²ÙŠÙ…Ø± ÙƒØ¹Ù†ØµØ± Ø¯Ø±Ø§Ù…ÙŠ Ø­ÙŠ ÙŠØ±ÙØ¹ Ø§Ù„ØªÙˆØªØ± ÙÙŠ ÙƒÙ„ Ù…Ø´Ù‡Ø¯.",
     content_en: "Dune: Part Two achieves the rare balance between blockbuster spectacle and auteur filmmaking. Director Denis Villeneuve and cinematographer Greig Fraser leaned heavily on practical locations and large-format IMAX cameras, paired with Hans Zimmer's visceral score."
   },
   {
     id: "art-2",
-    title_ar: "لماذا يظل كريستوفر نولان رائد السرد الزمني في السينما المعاصرة؟",
+    title_ar: "Ù„Ù…Ø§Ø°Ø§ ÙŠØ¸Ù„ ÙƒØ±ÙŠØ³ØªÙˆÙØ± Ù†ÙˆÙ„Ø§Ù† Ø±Ø§Ø¦Ø¯ Ø§Ù„Ø³Ø±Ø¯ Ø§Ù„Ø²Ù…Ù†ÙŠ ÙÙŠ Ø§Ù„Ø³ÙŠÙ†Ù…Ø§ Ø§Ù„Ù…Ø¹Ø§ØµØ±Ø©ØŸ",
     title_en: "Why Christopher Nolan Remains the Master of Non-Linear Storytelling",
-    category_ar: "مقالات نقدية",
+    category_ar: "Ù…Ù‚Ø§Ù„Ø§Øª Ù†Ù‚Ø¯ÙŠØ©",
     category_en: "Critical Essays",
     date: "2026-12-04",
-    author: "أحمد المنصور",
+    author: "Ø£Ø­Ù…Ø¯ Ø§Ù„Ù…Ù†ØµÙˆØ±",
     image: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=900&q=80",
-    excerpt_ar: "من Memento إلى Inception وOppenheimer، نستعرض فلسفة نولان في التعامل مع الزمن كأداة درامية وليست مجرد خدعة بصرية.",
+    excerpt_ar: "Ù…Ù† Memento Ø¥Ù„Ù‰ Inception ÙˆOppenheimerØŒ Ù†Ø³ØªØ¹Ø±Ø¶ ÙÙ„Ø³ÙØ© Ù†ÙˆÙ„Ø§Ù† ÙÙŠ Ø§Ù„ØªØ¹Ø§Ù…Ù„ Ù…Ø¹ Ø§Ù„Ø²Ù…Ù† ÙƒØ£Ø¯Ø§Ø© Ø¯Ø±Ø§Ù…ÙŠØ© ÙˆÙ„ÙŠØ³Øª Ù…Ø¬Ø±Ø¯ Ø®Ø¯Ø¹Ø© Ø¨ØµØ±ÙŠØ©.",
     excerpt_en: "From Memento to Inception and Oppenheimer, exploring Nolan's philosophy of treating time as an emotional and structural tool.",
-    content_ar: "لا يستخدم كريستوفر نولان تداخل الأزمنة من أجل التعقيد، بل لجعل المشاهد يعيش نفس التوتر النفسي الذي تعيشه الشخصيات. في Interstellar يصبح الزمن حاجزًا عاطفيًا بين الأب وابنته، بينما في Oppenheimer تتحول الخطوط الزمنية المتقاطعة إلى محاكمة أخلاقية وتاريخية متصاعدة.",
+    content_ar: "Ù„Ø§ ÙŠØ³ØªØ®Ø¯Ù… ÙƒØ±ÙŠØ³ØªÙˆÙØ± Ù†ÙˆÙ„Ø§Ù† ØªØ¯Ø§Ø®Ù„ Ø§Ù„Ø£Ø²Ù…Ù†Ø© Ù…Ù† Ø£Ø¬Ù„ Ø§Ù„ØªØ¹Ù‚ÙŠØ¯ØŒ Ø¨Ù„ Ù„Ø¬Ø¹Ù„ Ø§Ù„Ù…Ø´Ø§Ù‡Ø¯ ÙŠØ¹ÙŠØ´ Ù†ÙØ³ Ø§Ù„ØªÙˆØªØ± Ø§Ù„Ù†ÙØ³ÙŠ Ø§Ù„Ø°ÙŠ ØªØ¹ÙŠØ´Ù‡ Ø§Ù„Ø´Ø®ØµÙŠØ§Øª. ÙÙŠ Interstellar ÙŠØµØ¨Ø­ Ø§Ù„Ø²Ù…Ù† Ø­Ø§Ø¬Ø²Ù‹Ø§ Ø¹Ø§Ø·ÙÙŠÙ‹Ø§ Ø¨ÙŠÙ† Ø§Ù„Ø£Ø¨ ÙˆØ§Ø¨Ù†ØªÙ‡ØŒ Ø¨ÙŠÙ†Ù…Ø§ ÙÙŠ Oppenheimer ØªØªØ­ÙˆÙ„ Ø§Ù„Ø®Ø·ÙˆØ· Ø§Ù„Ø²Ù…Ù†ÙŠØ© Ø§Ù„Ù…ØªÙ‚Ø§Ø·Ø¹Ø© Ø¥Ù„Ù‰ Ù…Ø­Ø§ÙƒÙ…Ø© Ø£Ø®Ù„Ø§Ù‚ÙŠØ© ÙˆØªØ§Ø±ÙŠØ®ÙŠØ© Ù…ØªØµØ§Ø¹Ø¯Ø©.",
     content_en: "Christopher Nolan doesn't bend time merely for puzzle-box appeal; he uses it to align the audience with his protagonists' psychological stakes. In Interstellar, time is a heartbreaking barrier, while in Oppenheimer, dual timelines construct a relentless moral trial."
   },
   {
     id: "art-3",
-    title_ar: "أهم 5 معايير تقنية لتحسين سرعة وتجربة مواقع اكتشاف الأفلام",
+    title_ar: "Ø£Ù‡Ù… 5 Ù…Ø¹Ø§ÙŠÙŠØ± ØªÙ‚Ù†ÙŠØ© Ù„ØªØ­Ø³ÙŠÙ† Ø³Ø±Ø¹Ø© ÙˆØªØ¬Ø±Ø¨Ø© Ù…ÙˆØ§Ù‚Ø¹ Ø§ÙƒØªØ´Ø§Ù Ø§Ù„Ø£ÙÙ„Ø§Ù…",
     title_en: "5 Key Standards for High-Performance Movie Discovery Platforms",
-    category_ar: "تكنولوجيا السينما",
+    category_ar: "ØªÙƒÙ†ÙˆÙ„ÙˆØ¬ÙŠØ§ Ø§Ù„Ø³ÙŠÙ†Ù…Ø§",
     category_en: "Cinema Tech",
     date: "2026-11-28",
-    author: "سارة خالد",
+    author: "Ø³Ø§Ø±Ø© Ø®Ø§Ù„Ø¯",
     image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
-    excerpt_ar: "كيف تساهم تقنيات التحميل الكسول للصور (Lazy Loading)، والتخزين المؤقت (Caching)، ودعم RTL في بناء منصة سينمائية سريعة ومؤهلة لمحركات البحث.",
+    excerpt_ar: "ÙƒÙŠÙ ØªØ³Ø§Ù‡Ù… ØªÙ‚Ù†ÙŠØ§Øª Ø§Ù„ØªØ­Ù…ÙŠÙ„ Ø§Ù„ÙƒØ³ÙˆÙ„ Ù„Ù„ØµÙˆØ± (Lazy Loading)ØŒ ÙˆØ§Ù„ØªØ®Ø²ÙŠÙ† Ø§Ù„Ù…Ø¤Ù‚Øª (Caching)ØŒ ÙˆØ¯Ø¹Ù… RTL ÙÙŠ Ø¨Ù†Ø§Ø¡ Ù…Ù†ØµØ© Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠØ© Ø³Ø±ÙŠØ¹Ø© ÙˆÙ…Ø¤Ù‡Ù„Ø© Ù„Ù…Ø­Ø±ÙƒØ§Øª Ø§Ù„Ø¨Ø­Ø«.",
     excerpt_en: "How image lazy loading, smart API caching, and responsive RTL design power fast, SEO-ready film discovery platforms.",
-    content_ar: "تعتمد المنصات السينمائية الحديثة على عرض عدد كبير من البوسترات عالية الدقة، لذا فإن تحسين الصور واستخدام طبقة Cache لطلبات API يقلل زمن الاستجابة بشكل هائل ويحسن مؤشرات Core Web Vitals في محركات البحث.",
+    content_ar: "ØªØ¹ØªÙ…Ø¯ Ø§Ù„Ù…Ù†ØµØ§Øª Ø§Ù„Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠØ© Ø§Ù„Ø­Ø¯ÙŠØ«Ø© Ø¹Ù„Ù‰ Ø¹Ø±Ø¶ Ø¹Ø¯Ø¯ ÙƒØ¨ÙŠØ± Ù…Ù† Ø§Ù„Ø¨ÙˆØ³ØªØ±Ø§Øª Ø¹Ø§Ù„ÙŠØ© Ø§Ù„Ø¯Ù‚Ø©ØŒ Ù„Ø°Ø§ ÙØ¥Ù† ØªØ­Ø³ÙŠÙ† Ø§Ù„ØµÙˆØ± ÙˆØ§Ø³ØªØ®Ø¯Ø§Ù… Ø·Ø¨Ù‚Ø© Cache Ù„Ø·Ù„Ø¨Ø§Øª API ÙŠÙ‚Ù„Ù„ Ø²Ù…Ù† Ø§Ù„Ø§Ø³ØªØ¬Ø§Ø¨Ø© Ø¨Ø´ÙƒÙ„ Ù‡Ø§Ø¦Ù„ ÙˆÙŠØ­Ø³Ù† Ù…Ø¤Ø´Ø±Ø§Øª Core Web Vitals ÙÙŠ Ù…Ø­Ø±ÙƒØ§Øª Ø§Ù„Ø¨Ø­Ø«.",
     content_en: "Modern cinema platforms display dozens of high-resolution posters per page. Combining smart API caching with native lazy loading drastically improves response times and Core Web Vitals."
   }
 ];
@@ -567,12 +567,13 @@ const INITIAL_ARTICLES = [
 const apiCache = new Map();
 
 async function fetchFromTMDB(endpoint, params = {}) {
+  const apiBase = import.meta.env.VITE_TMDB_API_BASE || "/api";
   const normalized = endpoint.replace(/^\/+/, "");
   const cacheKey = `${normalized}?${JSON.stringify(params)}`;
   if (apiCache.has(cacheKey)) return apiCache.get(cacheKey);
   try {
     const query = new URLSearchParams(params).toString();
-    const response = await fetch(`/api/tmdb/${normalized}${query ? "?" + query : ""}`, { signal: AbortSignal.timeout(9000) });
+    const response = await fetch(`${apiBase}/tmdb/${normalized}${query ? "?" + query : ""}`, { signal: AbortSignal.timeout(9000) });
     if (!response.ok) throw new Error(`TMDB proxy HTTP ${response.status}`);
     const data = await response.json();
     apiCache.set(cacheKey, data);
@@ -595,7 +596,7 @@ function mapTMDBMedia(item, mediaType, language, category = "popular") {
     id: item.id, media_type: mediaType,
     title_ar: language === "ar" ? title : originalTitle,
     title_en: language === "en" ? title : originalTitle,
-    overview_ar: overview || "لا يتوفر وصف حاليًا.", overview_en: overview || "No overview available.",
+    overview_ar: overview || "Ù„Ø§ ÙŠØªÙˆÙØ± ÙˆØµÙ Ø­Ø§Ù„ÙŠÙ‹Ø§.", overview_en: overview || "No overview available.",
     poster_path: poster, backdrop_path: backdrop, vote_average: Number(item.vote_average || 0),
     release_date: (isTV ? item.first_air_date : item.release_date) || "",
     original_language: (item.original_language || "en").toUpperCase(), genre_ids: item.genre_ids || [],
@@ -641,7 +642,7 @@ const AdSlot = ({ settings, slotName, t }) => {
     return (
       <div className="w-full my-8 px-4 sm:px-0">
         <div className="max-w-5xl mx-auto rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/30 p-4 text-center">
-          <span className="inline-block text-[10px] tracking-widest uppercase text-zinc-500 mb-1">{t.ads.placeholderLabel} • {slotName}</span>
+          <span className="inline-block text-[10px] tracking-widest uppercase text-zinc-500 mb-1">{t.ads.placeholderLabel} â€¢ {slotName}</span>
           <p className="text-xs text-zinc-500 py-2">{t.ads.disabledNote}</p>
         </div>
       </div>
@@ -705,7 +706,7 @@ const MediaCard = ({ item, lang, onOpen, isWishlisted, onToggleWatchlist }) => {
         {/* Hover Overlay CTA */}
         <div className="absolute bottom-3 inset-x-3 flex items-center justify-between text-[11px] text-zinc-300">
           <span className="px-2 py-0.5 rounded bg-zinc-950/80 border border-zinc-700/80 font-medium">
-            {isTV ? (lang === "ar" ? "مسلسل" : "TV") : (lang === "ar" ? "فيلم" : "Movie")}
+            {isTV ? (lang === "ar" ? "Ù…Ø³Ù„Ø³Ù„" : "TV") : (lang === "ar" ? "ÙÙŠÙ„Ù…" : "Movie")}
           </span>
           <span className="font-mono">{item.release_date?.slice(0, 4) || "2026"}</span>
         </div>
@@ -722,7 +723,7 @@ const MediaCard = ({ item, lang, onOpen, isWishlisted, onToggleWatchlist }) => {
               <Clock className="w-3 h-3" /> {item.runtime}m
             </span>
           ) : item.seasons ? (
-            <span>{item.seasons} {lang === "ar" ? "مواسم" : "Seasons"}</span>
+            <span>{item.seasons} {lang === "ar" ? "Ù…ÙˆØ§Ø³Ù…" : "Seasons"}</span>
           ) : null}
         </div>
       </div>
@@ -756,7 +757,7 @@ const TrailerModal = ({ trailerId, title, onClose, t, loading, error, lang }) =>
             <Play className="w-4 h-4 shrink-0 fill-amber-400" />
             <span className="truncate">{title}</span>
           </div>
-          <button onClick={onClose} className="shrink-0 p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors" aria-label={lang === "ar" ? "إغلاق مشغل التريلر" : "Close trailer"}>
+          <button onClick={onClose} className="shrink-0 p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors" aria-label={lang === "ar" ? "Ø¥ØºÙ„Ø§Ù‚ Ù…Ø´ØºÙ„ Ø§Ù„ØªØ±ÙŠÙ„Ø±" : "Close trailer"}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -764,7 +765,7 @@ const TrailerModal = ({ trailerId, title, onClose, t, loading, error, lang }) =>
           {loading ? (
             <div className="text-center p-8">
               <RefreshCw className="w-10 h-10 text-amber-400 mx-auto mb-4 animate-spin" />
-              <p className="text-zinc-200 font-semibold">{lang === "ar" ? "بنبحث عن التريلر الرسمي..." : "Finding the official trailer..."}</p>
+              <p className="text-zinc-200 font-semibold">{lang === "ar" ? "Ø¨Ù†Ø¨Ø­Ø« Ø¹Ù† Ø§Ù„ØªØ±ÙŠÙ„Ø± Ø§Ù„Ø±Ø³Ù…ÙŠ..." : "Finding the official trailer..."}</p>
             </div>
           ) : trailerId ? (
             <iframe className="absolute inset-0 w-full h-full" src={"https://www.youtube-nocookie.com/embed/" + trailerId + "?autoplay=1&rel=0&modestbranding=1"} title={title} frameBorder="0" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
@@ -772,7 +773,7 @@ const TrailerModal = ({ trailerId, title, onClose, t, loading, error, lang }) =>
             <div className="text-center p-8 max-w-md">
               <Film className="w-12 h-12 text-zinc-700 mx-auto mb-3" />
               <p className="text-zinc-300 font-medium">{t.details.noTrailer}</p>
-              <p className="text-xs text-zinc-500 mt-2">{lang === "ar" ? "جرّب مرة أخرى لاحقًا، فبعض الأعمال لا تملك تريلر متاحًا على YouTube." : "Try again later. Some titles do not have an available YouTube trailer."}</p>
+              <p className="text-xs text-zinc-500 mt-2">{lang === "ar" ? "Ø¬Ø±Ù‘Ø¨ Ù…Ø±Ø© Ø£Ø®Ø±Ù‰ Ù„Ø§Ø­Ù‚Ù‹Ø§ØŒ ÙØ¨Ø¹Ø¶ Ø§Ù„Ø£Ø¹Ù…Ø§Ù„ Ù„Ø§ ØªÙ…Ù„Ùƒ ØªØ±ÙŠÙ„Ø± Ù…ØªØ§Ø­Ù‹Ø§ Ø¹Ù„Ù‰ YouTube." : "Try again later. Some titles do not have an available YouTube trailer."}</p>
             </div>
           )}
         </div>
@@ -828,7 +829,7 @@ export default function App() {
       return {
             adsEnabled: false,
             publisherId: "", // Empty placeholder by default for AdSense compliance
-            seoTitle: "MANGA CINEMA - اكتشف أحدث الأفلام والمسلسلات والنجوم",
+            seoTitle: "MANGA CINEMA - Ø§ÙƒØªØ´Ù Ø£Ø­Ø¯Ø« Ø§Ù„Ø£ÙÙ„Ø§Ù… ÙˆØ§Ù„Ù…Ø³Ù„Ø³Ù„Ø§Øª ÙˆØ§Ù„Ù†Ø¬ÙˆÙ…",
             contactEmail: "contact@mangacinema.example"
           };
     } catch {
@@ -863,14 +864,14 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dir = isRTL ? "rtl" : "ltr";
     document.documentElement.lang = lang;
-    const routeTitle = route === "home" ? (lang === "ar" ? "اكتشف الأفلام والمسلسلات" : "Discover Movies & TV") :
+    const routeTitle = route === "home" ? (lang === "ar" ? "Ø§ÙƒØªØ´Ù Ø§Ù„Ø£ÙÙ„Ø§Ù… ÙˆØ§Ù„Ù…Ø³Ù„Ø³Ù„Ø§Øª" : "Discover Movies & TV") :
       route === "movies" ? t.nav.movies : route === "tv" ? t.nav.tv :
       route === "people" ? t.nav.people : route === "news" ? t.nav.news :
       route === "detail" && selectedItem ? (lang === "ar" ? selectedItem.title_ar : selectedItem.title_en) :
       route === "person" && selectedPerson ? (lang === "ar" ? selectedPerson.name_ar : selectedPerson.name) : t.brand;
     document.title = routeTitle + " | MANGA CINEMA";
     const description = lang === "ar"
-      ? "اكتشف الأفلام والمسلسلات والنجوم، وتعرّف على التقييمات والتريلرات والمقالات السينمائية."
+      ? "Ø§ÙƒØªØ´Ù Ø§Ù„Ø£ÙÙ„Ø§Ù… ÙˆØ§Ù„Ù…Ø³Ù„Ø³Ù„Ø§Øª ÙˆØ§Ù„Ù†Ø¬ÙˆÙ…ØŒ ÙˆØªØ¹Ø±Ù‘Ù Ø¹Ù„Ù‰ Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª ÙˆØ§Ù„ØªØ±ÙŠÙ„Ø±Ø§Øª ÙˆØ§Ù„Ù…Ù‚Ø§Ù„Ø§Øª Ø§Ù„Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠØ©."
       : "Discover movies, TV shows, cast, ratings, official trailers and original cinema articles.";
     let descriptionTag = document.querySelector('meta[name="description"]');
     if (!descriptionTag) {
@@ -996,7 +997,7 @@ export default function App() {
       setRemoteSearch({
         movies: results.filter((item) => item.media_type === "movie").map((item) => mapTMDBMedia(item, "movie", lang, "search")),
         tv: results.filter((item) => item.media_type === "tv").map((item) => mapTMDBMedia(item, "tv", lang, "search")),
-        people: results.filter((item) => item.media_type === "person").map((item) => ({ id: item.id, name: item.name || "", name_ar: item.name || "", role: "Cast", role_ar: "ممثل", profile_path: item.profile_path ? "https://image.tmdb.org/t/p/w500" + item.profile_path : "/images/poster-fallback.svg", birthday: "", birthplace: "", biography_ar: "", biography_en: "" }))
+        people: results.filter((item) => item.media_type === "person").map((item) => ({ id: item.id, name: item.name || "", name_ar: item.name || "", role: "Cast", role_ar: "Ù…Ù…Ø«Ù„", profile_path: item.profile_path ? "https://image.tmdb.org/t/p/w500" + item.profile_path : "/images/poster-fallback.svg", birthday: "", birthplace: "", biography_ar: "", biography_en: "" }))
       });
     }, 350);
     return () => { active = false; clearTimeout(timer); };
@@ -1132,7 +1133,7 @@ export default function App() {
     e.preventDefault();
     if (!firebaseConfigured) {
       setAdminError(lang === "ar"
-        ? "إعداد Firebase غير مكتمل. أضف بيانات Web App في ملف .env ثم أعد تشغيل الموقع."
+        ? "Ø¥Ø¹Ø¯Ø§Ø¯ Firebase ØºÙŠØ± Ù…ÙƒØªÙ…Ù„. Ø£Ø¶Ù Ø¨ÙŠØ§Ù†Ø§Øª Web App ÙÙŠ Ù…Ù„Ù .env Ø«Ù… Ø£Ø¹Ø¯ ØªØ´ØºÙŠÙ„ Ø§Ù„Ù…ÙˆÙ‚Ø¹."
         : "Firebase is not configured. Add the Firebase Web App settings to .env and restart.");
       return;
     }
@@ -1145,7 +1146,7 @@ export default function App() {
         await fb.signOut(fb.auth);
         setAdminAuthenticated(false);
         setAdminError(lang === "ar"
-          ? "تم تسجيل الدخول، لكن هذا الحساب ليس لديه صلاحية مدير."
+          ? "ØªÙ… ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ØŒ Ù„ÙƒÙ† Ù‡Ø°Ø§ Ø§Ù„Ø­Ø³Ø§Ø¨ Ù„ÙŠØ³ Ù„Ø¯ÙŠÙ‡ ØµÙ„Ø§Ø­ÙŠØ© Ù…Ø¯ÙŠØ±."
           : "Signed in, but this account does not have the admin permission.");
         return;
       }
@@ -1156,7 +1157,7 @@ export default function App() {
       const authMessage = typeof error?.message === "string" ? error.message.slice(0, 180) : "No additional details";
       console.warn("MANGA CINEMA Firebase sign-in failed:", { code: authCode, message: authMessage });
       setAdminError(lang === "ar"
-        ? "خطأ: " + authCode + " | " + authMessage
+        ? "Ø®Ø·Ø£: " + authCode + " | " + authMessage
         : "Error: " + authCode + " | " + authMessage);
     }
   };
@@ -1168,19 +1169,19 @@ export default function App() {
       id: `art-${Date.now()}`,
       title_ar: newArticleTitle,
       title_en: newArticleTitle,
-      category_ar: "مقال تحريري",
+      category_ar: "Ù…Ù‚Ø§Ù„ ØªØ­Ø±ÙŠØ±ÙŠ",
       category_en: "Editorial",
       date: new Date().toISOString().slice(0, 10),
       author: "Admin",
       image: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=900&q=80",
-      excerpt_ar: newArticleExcerpt || "مقال سينمائي جديد تمت إضافته من لوحة الإدارة.",
+      excerpt_ar: newArticleExcerpt || "Ù…Ù‚Ø§Ù„ Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠ Ø¬Ø¯ÙŠØ¯ ØªÙ…Øª Ø¥Ø¶Ø§ÙØªÙ‡ Ù…Ù† Ù„ÙˆØ­Ø© Ø§Ù„Ø¥Ø¯Ø§Ø±Ø©.",
       excerpt_en: newArticleExcerpt || "New editorial piece added from the admin dashboard.",
-      content_ar: newArticleExcerpt || "محتوى المقال الكامل...",
+      content_ar: newArticleExcerpt || "Ù…Ø­ØªÙˆÙ‰ Ø§Ù„Ù…Ù‚Ø§Ù„ Ø§Ù„ÙƒØ§Ù…Ù„...",
       content_en: newArticleExcerpt || "Full article content..."
     };
     const fb = firebaseClient || (firebaseConfigured ? await import("./firebase") : null);
     if (!fb?.db || !adminAuthenticated) {
-      showToast(lang === "ar" ? "النشر يحتاج اتصال Firebase وصلاحية مدير." : "Publishing requires Firebase and admin access.");
+      showToast(lang === "ar" ? "Ø§Ù„Ù†Ø´Ø± ÙŠØ­ØªØ§Ø¬ Ø§ØªØµØ§Ù„ Firebase ÙˆØµÙ„Ø§Ø­ÙŠØ© Ù…Ø¯ÙŠØ±." : "Publishing requires Firebase and admin access.");
       return;
     }
     try {
@@ -1191,7 +1192,7 @@ export default function App() {
       setNewArticleExcerpt("");
       showToast(t.common.savedSuccess);
     } catch {
-      showToast(lang === "ar" ? "تعذر حفظ المقال في قاعدة البيانات." : "Could not save the article to Firestore.");
+      showToast(lang === "ar" ? "ØªØ¹Ø°Ø± Ø­ÙØ¸ Ø§Ù„Ù…Ù‚Ø§Ù„ ÙÙŠ Ù‚Ø§Ø¹Ø¯Ø© Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª." : "Could not save the article to Firestore.");
     }
   };
 
@@ -1204,9 +1205,9 @@ export default function App() {
         await fb.deleteDoc(fb.doc(fb.db, "articles", article.id));
       }
       setArticles((prev) => prev.filter((item) => item.id !== article.id));
-      showToast(lang === "ar" ? "تم حذف المقال." : "Article deleted.");
+      showToast(lang === "ar" ? "ØªÙ… Ø­Ø°Ù Ø§Ù„Ù…Ù‚Ø§Ù„." : "Article deleted.");
     } catch {
-      showToast(lang === "ar" ? "تعذر حذف المقال من قاعدة البيانات." : "Could not delete the article from Firestore.");
+      showToast(lang === "ar" ? "ØªØ¹Ø°Ø± Ø­Ø°Ù Ø§Ù„Ù…Ù‚Ø§Ù„ Ù…Ù† Ù‚Ø§Ø¹Ø¯Ø© Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª." : "Could not delete the article from Firestore.");
     }
   };
 
@@ -1366,7 +1367,7 @@ export default function App() {
       {/* MORE LIVE TMDB COLLECTIONS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5"><Film className="w-5 h-5 text-amber-400" />{lang === "ar" ? "أحدث الإضافات السينمائية" : "Recently Added Movies"}</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5"><Film className="w-5 h-5 text-amber-400" />{lang === "ar" ? "Ø£Ø­Ø¯Ø« Ø§Ù„Ø¥Ø¶Ø§ÙØ§Øª Ø§Ù„Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠØ©" : "Recently Added Movies"}</h2>
           <button onClick={() => navigate("movies")} className="text-sm text-amber-400 font-semibold">{t.common.viewAll}</button>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-5">
@@ -1521,7 +1522,7 @@ export default function App() {
                   )}
                   {selectedItem.seasons && (
                     <span className="px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-700">
-                      {selectedItem.seasons} {t.details.seasons} • {selectedItem.episodes} {t.details.episodes}
+                      {selectedItem.seasons} {t.details.seasons} â€¢ {selectedItem.episodes} {t.details.episodes}
                     </span>
                   )}
                   <span className="px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-700">
@@ -1721,15 +1722,15 @@ export default function App() {
           <p className="text-center text-sm text-zinc-300">{t.admin.loginPrompt}</p>
           <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-4 text-xs text-zinc-400 leading-relaxed">
             {firebaseConfigured
-              ? (lang === "ar" ? "الدخول محمي بحساب Google وصلاحية مدير موثقة من Firebase." : "Admin access uses Google sign-in and a trusted Firebase admin claim.")
-              : (lang === "ar" ? "أكمل إعداد Firebase أولًا لتفعيل تسجيل دخول الإدارة." : "Complete Firebase setup to enable admin sign-in.")}
+              ? (lang === "ar" ? "Ø§Ù„Ø¯Ø®ÙˆÙ„ Ù…Ø­Ù…ÙŠ Ø¨Ø­Ø³Ø§Ø¨ Google ÙˆØµÙ„Ø§Ø­ÙŠØ© Ù…Ø¯ÙŠØ± Ù…ÙˆØ«Ù‚Ø© Ù…Ù† Firebase." : "Admin access uses Google sign-in and a trusted Firebase admin claim.")
+              : (lang === "ar" ? "Ø£ÙƒÙ…Ù„ Ø¥Ø¹Ø¯Ø§Ø¯ Firebase Ø£ÙˆÙ„Ù‹Ø§ Ù„ØªÙØ¹ÙŠÙ„ ØªØ³Ø¬ÙŠÙ„ Ø¯Ø®ÙˆÙ„ Ø§Ù„Ø¥Ø¯Ø§Ø±Ø©." : "Complete Firebase setup to enable admin sign-in.")}
           </div>
           {adminError && <p className="text-xs text-red-400 text-center">{adminError}</p>}
           <button
             type="submit"
             className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold transition-colors"
           >
-            {lang === "ar" ? "تسجيل الدخول باستخدام Google" : "Continue with Google"}
+            {lang === "ar" ? "ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ø§Ø³ØªØ®Ø¯Ø§Ù… Google" : "Continue with Google"}
           </button>
         </form>
       ) : (
@@ -1758,17 +1759,17 @@ export default function App() {
           {adminTab === "overview" && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl">
-                <p className="text-xs text-zinc-400 mb-1">الأعمال المفهرسة</p>
+                <p className="text-xs text-zinc-400 mb-1">Ø§Ù„Ø£Ø¹Ù…Ø§Ù„ Ø§Ù„Ù…ÙÙ‡Ø±Ø³Ø©</p>
                 <p className="text-3xl font-black text-amber-400">{allMedia.length}</p>
               </div>
               <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl">
-                <p className="text-xs text-zinc-400 mb-1">المقالات التحريرية</p>
+                <p className="text-xs text-zinc-400 mb-1">Ø§Ù„Ù…Ù‚Ø§Ù„Ø§Øª Ø§Ù„ØªØ­Ø±ÙŠØ±ÙŠØ©</p>
                 <p className="text-3xl font-black text-white">{articles.length}</p>
               </div>
               <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl">
-                <p className="text-xs text-zinc-400 mb-1">حالة AdSense</p>
+                <p className="text-xs text-zinc-400 mb-1">Ø­Ø§Ù„Ø© AdSense</p>
                 <p className="text-lg font-bold text-emerald-400">
-                  "متوقف لحين الموافقة"
+                  "Ù…ØªÙˆÙ‚Ù Ù„Ø­ÙŠÙ† Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø©"
                 </p>
               </div>
             </div>
@@ -1782,27 +1783,27 @@ export default function App() {
               >
                 <h3 className="font-bold text-white flex items-center gap-2">
                   <Plus className="w-4 h-4 text-amber-400" />
-                  إضافة مقال سينمائي أصلي جديد
+                  Ø¥Ø¶Ø§ÙØ© Ù…Ù‚Ø§Ù„ Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠ Ø£ØµÙ„ÙŠ Ø¬Ø¯ÙŠØ¯
                 </h3>
                 <input
                   type="text"
                   value={newArticleTitle}
                   onChange={(e) => setNewArticleTitle(e.target.value)}
-                  placeholder="عنوان المقال..."
+                  placeholder="Ø¹Ù†ÙˆØ§Ù† Ø§Ù„Ù…Ù‚Ø§Ù„..."
                   className="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white"
                 />
                 <textarea
                   rows={3}
                   value={newArticleExcerpt}
                   onChange={(e) => setNewArticleExcerpt(e.target.value)}
-                  placeholder="ملخص أو محتوى المقال..."
+                  placeholder="Ù…Ù„Ø®Øµ Ø£Ùˆ Ù…Ø­ØªÙˆÙ‰ Ø§Ù„Ù…Ù‚Ø§Ù„..."
                   className="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white"
                 />
                 <button
                   type="submit"
                   className="px-5 py-2.5 rounded-xl bg-amber-500 text-zinc-950 font-bold text-sm"
                 >
-                  نشر المقال
+                  Ù†Ø´Ø± Ø§Ù„Ù…Ù‚Ø§Ù„
                 </button>
               </form>
 
@@ -1832,8 +1833,8 @@ export default function App() {
             <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-bold text-white">تفعيل أماكن الإعلانات (Ad Slots)</h3>
-                  <p className="text-xs text-zinc-400">هذه مفاتيح تشغيل أماكن الإعلانات فقط. الإعلانات الفعلية متوقفة حتى الموافقة وإعداد CMP معتمد.</p>
+                  <h3 className="font-bold text-white">ØªÙØ¹ÙŠÙ„ Ø£Ù…Ø§ÙƒÙ† Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†Ø§Øª (Ad Slots)</h3>
+                  <p className="text-xs text-zinc-400">Ù‡Ø°Ù‡ Ù…ÙØ§ØªÙŠØ­ ØªØ´ØºÙŠÙ„ Ø£Ù…Ø§ÙƒÙ† Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†Ø§Øª ÙÙ‚Ø·. Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†Ø§Øª Ø§Ù„ÙØ¹Ù„ÙŠØ© Ù…ØªÙˆÙ‚ÙØ© Ø­ØªÙ‰ Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø© ÙˆØ¥Ø¹Ø¯Ø§Ø¯ CMP Ù…Ø¹ØªÙ…Ø¯.</p>
                 </div>
                 <input
                   type="checkbox"
@@ -1846,7 +1847,7 @@ export default function App() {
               </div>
 
               <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-4 text-xs text-zinc-400 leading-relaxed">
-                رقم الناشر وملف ads.txt يُضبطان من ملف .env على الخادم، وليس من لوحة المتصفح. لن يتم تحميل سكربت الإعلانات إلا بعد الموافقة، وإضافة Client ID وSlot IDs، وتأكيد إعداد CMP معتمد.
+                Ø±Ù‚Ù… Ø§Ù„Ù†Ø§Ø´Ø± ÙˆÙ…Ù„Ù ads.txt ÙŠÙØ¶Ø¨Ø·Ø§Ù† Ù…Ù† Ù…Ù„Ù .env Ø¹Ù„Ù‰ Ø§Ù„Ø®Ø§Ø¯Ù…ØŒ ÙˆÙ„ÙŠØ³ Ù…Ù† Ù„ÙˆØ­Ø© Ø§Ù„Ù…ØªØµÙØ­. Ù„Ù† ÙŠØªÙ… ØªØ­Ù…ÙŠÙ„ Ø³ÙƒØ±Ø¨Øª Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†Ø§Øª Ø¥Ù„Ø§ Ø¨Ø¹Ø¯ Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø©ØŒ ÙˆØ¥Ø¶Ø§ÙØ© Client ID ÙˆSlot IDsØŒ ÙˆØªØ£ÙƒÙŠØ¯ Ø¥Ø¹Ø¯Ø§Ø¯ CMP Ù…Ø¹ØªÙ…Ø¯.
               </div>
 
               <button
@@ -1861,10 +1862,10 @@ export default function App() {
           {adminTab === "api" && (
             <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-5">
               <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 leading-relaxed">
-                مفاتيح TMDB محفوظة على الخادم فقط، ولا تُدخل أو تُعرض داخل المتصفح. يتم جلب البيانات عبر API proxy مع تحقق من المسارات وتحديد معدل الطلبات.
+                Ù…ÙØ§ØªÙŠØ­ TMDB Ù…Ø­ÙÙˆØ¸Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø®Ø§Ø¯Ù… ÙÙ‚Ø·ØŒ ÙˆÙ„Ø§ ØªÙØ¯Ø®Ù„ Ø£Ùˆ ØªÙØ¹Ø±Ø¶ Ø¯Ø§Ø®Ù„ Ø§Ù„Ù…ØªØµÙØ­. ÙŠØªÙ… Ø¬Ù„Ø¨ Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ø¹Ø¨Ø± API proxy Ù…Ø¹ ØªØ­Ù‚Ù‚ Ù…Ù† Ø§Ù„Ù…Ø³Ø§Ø±Ø§Øª ÙˆØªØ­Ø¯ÙŠØ¯ Ù…Ø¹Ø¯Ù„ Ø§Ù„Ø·Ù„Ø¨Ø§Øª.
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-zinc-300">عنوان SEO الرئيسي (Meta Title)</label>
+                <label className="text-xs font-semibold text-zinc-300">Ø¹Ù†ÙˆØ§Ù† SEO Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠ (Meta Title)</label>
                 <input
                   type="text"
                   value={siteSettings.seoTitle}
@@ -1893,34 +1894,34 @@ export default function App() {
         title: t.legal.about,
         body:
           lang === "ar"
-            ? "MANGA CINEMA هي منصة عربية وعالمية حديثة لاكتشاف الأفلام، المسلسلات، والممثلين، مع مقالات ومراجعات سينمائية أصلية، وتجربة تصفح سريعة وآمنة ومتجاوبة مع جميع الأجهزة."
+            ? "MANGA CINEMA Ù‡ÙŠ Ù…Ù†ØµØ© Ø¹Ø±Ø¨ÙŠØ© ÙˆØ¹Ø§Ù„Ù…ÙŠØ© Ø­Ø¯ÙŠØ«Ø© Ù„Ø§ÙƒØªØ´Ø§Ù Ø§Ù„Ø£ÙÙ„Ø§Ù…ØŒ Ø§Ù„Ù…Ø³Ù„Ø³Ù„Ø§ØªØŒ ÙˆØ§Ù„Ù…Ù…Ø«Ù„ÙŠÙ†ØŒ Ù…Ø¹ Ù…Ù‚Ø§Ù„Ø§Øª ÙˆÙ…Ø±Ø§Ø¬Ø¹Ø§Øª Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠØ© Ø£ØµÙ„ÙŠØ©ØŒ ÙˆØªØ¬Ø±Ø¨Ø© ØªØµÙØ­ Ø³Ø±ÙŠØ¹Ø© ÙˆØ¢Ù…Ù†Ø© ÙˆÙ…ØªØ¬Ø§ÙˆØ¨Ø© Ù…Ø¹ Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø£Ø¬Ù‡Ø²Ø©."
             : "MANGA CINEMA is a modern bilingual platform dedicated to discovering movies, TV series, and actors, complemented by original film criticism and editorial insights."
       },
       privacy: {
         title: t.legal.privacy,
         body:
           lang === "ar"
-            ? "نحن نحترم خصوصية زوارنا. يستخدم الموقع ملفات تعريف الارتباط (Cookies) لتحسين تجربة المستخدم وحفظ قائمة المفضلة محليًا. عند تفعيل Google AdSense، قد تستخدم Google وشركاؤها ملفات تعريف الارتباط لعرض إعلانات ملائمة لاهتماماتك وفقًا لسياسات خصوصية Google."
+            ? "Ù†Ø­Ù† Ù†Ø­ØªØ±Ù… Ø®ØµÙˆØµÙŠØ© Ø²ÙˆØ§Ø±Ù†Ø§. ÙŠØ³ØªØ®Ø¯Ù… Ø§Ù„Ù…ÙˆÙ‚Ø¹ Ù…Ù„ÙØ§Øª ØªØ¹Ø±ÙŠÙ Ø§Ù„Ø§Ø±ØªØ¨Ø§Ø· (Cookies) Ù„ØªØ­Ø³ÙŠÙ† ØªØ¬Ø±Ø¨Ø© Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… ÙˆØ­ÙØ¸ Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ù…ÙØ¶Ù„Ø© Ù…Ø­Ù„ÙŠÙ‹Ø§. Ø¹Ù†Ø¯ ØªÙØ¹ÙŠÙ„ Google AdSenseØŒ Ù‚Ø¯ ØªØ³ØªØ®Ø¯Ù… Google ÙˆØ´Ø±ÙƒØ§Ø¤Ù‡Ø§ Ù…Ù„ÙØ§Øª ØªØ¹Ø±ÙŠÙ Ø§Ù„Ø§Ø±ØªØ¨Ø§Ø· Ù„Ø¹Ø±Ø¶ Ø¥Ø¹Ù„Ø§Ù†Ø§Øª Ù…Ù„Ø§Ø¦Ù…Ø© Ù„Ø§Ù‡ØªÙ…Ø§Ù…Ø§ØªÙƒ ÙˆÙÙ‚Ù‹Ø§ Ù„Ø³ÙŠØ§Ø³Ø§Øª Ø®ØµÙˆØµÙŠØ© Google."
             : "We respect visitor privacy. Local storage is used to save your watchlist and language preferences. When Google AdSense is enabled, Google and third-party vendors may use cookies to serve relevant ads."
       },
       terms: {
         title: t.legal.terms,
         body:
           lang === "ar"
-            ? "باستخدامك لمنصة MANGA CINEMA فإنك توافق على أن جميع البيانات السينمائية تُقدم لأغراض المعرفة والاستكشاف، ولا يقوم الموقع باستضافة أو بث أو تنزيل أي ملفات فيديو محمية بحقوق النشر."
+            ? "Ø¨Ø§Ø³ØªØ®Ø¯Ø§Ù…Ùƒ Ù„Ù…Ù†ØµØ© MANGA CINEMA ÙØ¥Ù†Ùƒ ØªÙˆØ§ÙÙ‚ Ø¹Ù„Ù‰ Ø£Ù† Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠØ© ØªÙÙ‚Ø¯Ù… Ù„Ø£ØºØ±Ø§Ø¶ Ø§Ù„Ù…Ø¹Ø±ÙØ© ÙˆØ§Ù„Ø§Ø³ØªÙƒØ´Ø§ÙØŒ ÙˆÙ„Ø§ ÙŠÙ‚ÙˆÙ… Ø§Ù„Ù…ÙˆÙ‚Ø¹ Ø¨Ø§Ø³ØªØ¶Ø§ÙØ© Ø£Ùˆ Ø¨Ø« Ø£Ùˆ ØªÙ†Ø²ÙŠÙ„ Ø£ÙŠ Ù…Ù„ÙØ§Øª ÙÙŠØ¯ÙŠÙˆ Ù…Ø­Ù…ÙŠØ© Ø¨Ø­Ù‚ÙˆÙ‚ Ø§Ù„Ù†Ø´Ø±."
             : "By using MANGA CINEMA, you agree that all catalog metadata is provided for discovery and informational purposes. We do not host, stream, or redistribute copyrighted video files."
       },
       dmca: {
         title: t.legal.dmca,
         body:
           lang === "ar"
-            ? "نلتزم التزامًا كاملًا بحقوق الملكية الفكرية. جميع الفيديوهات المعروضة هي روابط تضمين رسمية (YouTube Embed) لمصادرها الأصلية. لأي استفسار متعلق بحقوق النشر يرجى التواصل عبر صفحة اتصل بنا."
+            ? "Ù†Ù„ØªØ²Ù… Ø§Ù„ØªØ²Ø§Ù…Ù‹Ø§ ÙƒØ§Ù…Ù„Ù‹Ø§ Ø¨Ø­Ù‚ÙˆÙ‚ Ø§Ù„Ù…Ù„ÙƒÙŠØ© Ø§Ù„ÙÙƒØ±ÙŠØ©. Ø¬Ù…ÙŠØ¹ Ø§Ù„ÙÙŠØ¯ÙŠÙˆÙ‡Ø§Øª Ø§Ù„Ù…Ø¹Ø±ÙˆØ¶Ø© Ù‡ÙŠ Ø±ÙˆØ§Ø¨Ø· ØªØ¶Ù…ÙŠÙ† Ø±Ø³Ù…ÙŠØ© (YouTube Embed) Ù„Ù…ØµØ§Ø¯Ø±Ù‡Ø§ Ø§Ù„Ø£ØµÙ„ÙŠØ©. Ù„Ø£ÙŠ Ø§Ø³ØªÙØ³Ø§Ø± Ù…ØªØ¹Ù„Ù‚ Ø¨Ø­Ù‚ÙˆÙ‚ Ø§Ù„Ù†Ø´Ø± ÙŠØ±Ø¬Ù‰ Ø§Ù„ØªÙˆØ§ØµÙ„ Ø¹Ø¨Ø± ØµÙØ­Ø© Ø§ØªØµÙ„ Ø¨Ù†Ø§."
             : "We respect intellectual property rights. All trailers are official YouTube embeds. For any copyright inquiries, please reach out through our Contact page."
       },
       credits: {
         title: t.legal.credits,
         body:
-          "This product uses the TMDB API but is not endorsed or certified by TMDB. نحن فخورون باستخدام بيانات وصور قاعدة بيانات الأفلام العالمية The Movie Database (TMDB) لتقديم تجربة سينمائية متميزة."
+          "This product uses the TMDB API but is not endorsed or certified by TMDB. Ù†Ø­Ù† ÙØ®ÙˆØ±ÙˆÙ† Ø¨Ø§Ø³ØªØ®Ø¯Ø§Ù… Ø¨ÙŠØ§Ù†Ø§Øª ÙˆØµÙˆØ± Ù‚Ø§Ø¹Ø¯Ø© Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø£ÙÙ„Ø§Ù… Ø§Ù„Ø¹Ø§Ù„Ù…ÙŠØ© The Movie Database (TMDB) Ù„ØªÙ‚Ø¯ÙŠÙ… ØªØ¬Ø±Ø¨Ø© Ø³ÙŠÙ†Ù…Ø§Ø¦ÙŠØ© Ù…ØªÙ…ÙŠØ²Ø©."
       }
     };
 
@@ -1952,7 +1953,7 @@ export default function App() {
       {contactSent ? (
         <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 text-emerald-300 flex items-center gap-3">
           <CheckCircle2 className="w-6 h-6 shrink-0" />
-          <p>{lang === "ar" ? "تم استلام رسالتك بنجاح! سنرد عليك في أقرب وقت." : "Your message has been sent successfully!"}</p>
+          <p>{lang === "ar" ? "ØªÙ… Ø§Ø³ØªÙ„Ø§Ù… Ø±Ø³Ø§Ù„ØªÙƒ Ø¨Ù†Ø¬Ø§Ø­! Ø³Ù†Ø±Ø¯ Ø¹Ù„ÙŠÙƒ ÙÙŠ Ø£Ù‚Ø±Ø¨ ÙˆÙ‚Øª." : "Your message has been sent successfully!"}</p>
         </div>
       ) : (
         <form
@@ -1965,26 +1966,26 @@ export default function App() {
           <input
             required
             type="text"
-            placeholder={lang === "ar" ? "الاسم الكامل" : "Full Name"}
+            placeholder={lang === "ar" ? "Ø§Ù„Ø§Ø³Ù… Ø§Ù„ÙƒØ§Ù…Ù„" : "Full Name"}
             className="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-700 text-white"
           />
           <input
             required
             type="email"
-            placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email Address"}
+            placeholder={lang === "ar" ? "Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ" : "Email Address"}
             className="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-700 text-white"
           />
           <textarea
             required
             rows={4}
-            placeholder={lang === "ar" ? "اكتب رسالتك هنا..." : "Write your message..."}
+            placeholder={lang === "ar" ? "Ø§ÙƒØªØ¨ Ø±Ø³Ø§Ù„ØªÙƒ Ù‡Ù†Ø§..." : "Write your message..."}
             className="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-700 text-white"
           />
           <button
             type="submit"
             className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold"
           >
-            {lang === "ar" ? "إرسال الرسالة" : "Send Message"}
+            {lang === "ar" ? "Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø±Ø³Ø§Ù„Ø©" : "Send Message"}
           </button>
         </form>
       )}
@@ -2071,7 +2072,7 @@ export default function App() {
               aria-label="Toggle Language"
             >
               <Globe className="w-3.5 h-3.5" />
-              <span>{lang === "ar" ? "EN" : "عربي"}</span>
+              <span>{lang === "ar" ? "EN" : "Ø¹Ø±Ø¨ÙŠ"}</span>
             </button>
 
             <button
@@ -2217,7 +2218,7 @@ export default function App() {
               ))}
             </div>
             <div className="flex justify-center">
-              <button onClick={() => loadMore("movie")} disabled={isLoadingMore} className="px-8 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-bold transition-all">{isLoadingMore ? t.common.loading : (lang === "ar" ? "تحميل المزيد من الأفلام" : "Load More Movies")}</button>
+              <button onClick={() => loadMore("movie")} disabled={isLoadingMore} className="px-8 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-bold transition-all">{isLoadingMore ? t.common.loading : (lang === "ar" ? "ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ù…Ø²ÙŠØ¯ Ù…Ù† Ø§Ù„Ø£ÙÙ„Ø§Ù…" : "Load More Movies")}</button>
             </div>
           </div>
         ) : route === "tv" ? (
@@ -2227,7 +2228,7 @@ export default function App() {
               {allTV.map((s) => <MediaCard key={s.id} item={s} lang={lang} onOpen={openDetail} isWishlisted={isWishlisted(s)} onToggleWatchlist={toggleWatchlist} />)}
             </div>
             <div className="flex justify-center">
-              <button onClick={() => loadMore("tv")} disabled={isLoadingMore} className="px-8 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-bold transition-all">{isLoadingMore ? t.common.loading : (lang === "ar" ? "تحميل المزيد من المسلسلات" : "Load More TV Shows")}</button>
+              <button onClick={() => loadMore("tv")} disabled={isLoadingMore} className="px-8 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-bold transition-all">{isLoadingMore ? t.common.loading : (lang === "ar" ? "ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ù…Ø²ÙŠØ¯ Ù…Ù† Ø§Ù„Ù…Ø³Ù„Ø³Ù„Ø§Øª" : "Load More TV Shows")}</button>
             </div>
           </div>
         ) : route === "people" ? (
@@ -2286,7 +2287,7 @@ export default function App() {
               className="w-full aspect-video object-cover rounded-3xl border border-zinc-800"
             />
             <div className="text-xs text-amber-400 font-bold">
-              {selectedArticle.date} • {selectedArticle.author}
+              {selectedArticle.date} â€¢ {selectedArticle.author}
             </div>
             <h1 className="text-3xl sm:text-4xl font-black text-white">
               {lang === "ar" ? selectedArticle.title_ar : selectedArticle.title_en}
@@ -2385,7 +2386,7 @@ export default function App() {
 
           <div className="border-t border-zinc-900 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
             <p>{t.footer.rights}</p>
-            <p>Dark Cinema Edition • Ready for SEO & AdSense</p>
+            <p>Dark Cinema Edition â€¢ Ready for SEO & AdSense</p>
           </div>
         </div>
       </footer>
@@ -2405,3 +2406,4 @@ export default function App() {
     </div>
   );
 }
+
