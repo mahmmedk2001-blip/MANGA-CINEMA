@@ -935,14 +935,19 @@ export default function App() {
       }
       if (fb.db) {
         try {
-          const articleQuery = fb.query(fb.collection(fb.db, "articles"), fb.orderBy("createdAt", "desc"), fb.limit(30));
+          // Keep legacy documents even when they do not contain createdAt.
+          const articleQuery = fb.query(fb.collection(fb.db, "articles"), fb.limit(30));
           const snapshot = await fb.getDocs(articleQuery);
-          if (active && !snapshot.empty) {
-            const remoteArticles = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-            setArticles([...remoteArticles, ...INITIAL_ARTICLES] as any);
-          }
-        } catch {
-          console.warn("Firestore articles unavailable; using local editorial fallback.");
+          const remoteArticles = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+          const mergedArticles = [...remoteArticles, ...INITIAL_ARTICLES].reduce((unique, article) => {
+            if (!unique.some((item) => String(item.id) === String(article.id))) unique.push(article);
+            return unique;
+          }, [] as any[]);
+          mergedArticles.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+          if (active) setArticles(mergedArticles);
+        } catch (error) {
+          console.warn("Firestore articles unavailable; using local editorial fallback.", error?.code || error?.message || "unknown error");
+          if (active) setArticles(INITIAL_ARTICLES);
         }
       }
     }).catch(() => console.warn("Firebase client could not be loaded."));
