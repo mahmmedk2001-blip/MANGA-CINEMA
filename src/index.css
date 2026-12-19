@@ -115,3 +115,50 @@ header.sticky nav button:hover { background:rgba(255,255,255,.055); }
 .mc-primary-button:hover { transform:translateY(-1px); box-shadow:0 12px 28px rgba(189,53,70,.25); }
 :focus-visible { outline-color:#ef858b; }
 ::selection { background:rgba(224,82,91,.35); color:#fff; }
+/* Elite polish pass: cinematic depth, clearer hierarchy, and responsive rhythm. */
+:root { --mc-red: #e0525b; --mc-red-bright: #f07880; --mc-panel: rgba(20,32,39,.82); }
+html { scroll-padding-top: 88px; }
+body { background-color:#101820; background-image:radial-gradient(ellipse at 50% -18%,rgba(131,207,195,.11),transparent 48%),radial-gradient(ellipse at 100% 35%,rgba(224,82,91,.055),transparent 36%); }
+main { overflow:clip; }
+main > section { margin-top:clamp(2.7rem,5vw,4.8rem); margin-bottom:clamp(2.7rem,5vw,4.8rem); }
+.mc-hero { min-height:clamp(590px,78vh,820px) !important; background:linear-gradient(135deg,#101820,#182b34 58%,#271b26); }
+.mc-hero::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,rgba(9,16,20,.12),transparent 35%,rgba(9,16,20,.28)); z-index:1; }
+.mc-hero-image { filter:saturate(.88) contrast(1.04); transform-origin:center; }
+.mc-hero > .relative.z-10 { padding-bottom:clamp(3.5rem,8vw,6.5rem); }
+.mc-hero h1 { max-width:14ch; text-wrap:balance; text-shadow:0 8px 35px rgba(0,0,0,.5); }
+.mc-hero .inline-flex.items-center.gap-2 { border-color:rgba(224,82,91,.38); background:rgba(224,82,91,.13); color:#ff9ba1; box-shadow:0 8px 28px rgba(0,0,0,.16); }
+.mc-hero button { box-shadow:0 10px 28px rgba(0,0,0,.18); }
+/* Movie and series cards */
+.group.relative.flex.flex-col.rounded-2xl.overflow-hidden.bg-zinc-900\/80 { border-color:rgba(190,220,216,.12); background:linear-gradient(160deg,rgba(31,48,57,.96),rgba(13,23,29,.98)); box-shadow:0 12px 34px rgba(0,0,0,.16); }
+.group.relative.flex.flex-col.rounded-2xl.overflow-hidden.bg-zinc-900\/80:hover { border-color:rgba(224,82,91,.48); box-shadow:0 18px 42px rgba(0,0,0,.28),0 0 24px rgba(224,82,91,.08); }
+.group.relative.flex.flex-col.rounded-2xl.overflow-hidden.bg-zinc-900\/80 img { transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .4s ease; }
+.group.relative.flex.flex-col.rounded-2xl.overflow-hidden.bg-zinc-900\/80:hover img { filter:saturate(1.08); }
+.group.relative.flex.flex-col.rounded-2xl.overflow-hidden.bg-zinc-900\/80 .absolute.top-3.start-3 { border-color:rgba(224,82,91,.35); color:#ff9ba1; }
+/* Section headings and editorial cards */
+main section h2 { letter-spacing:-.025em; }
+main section h2 svg { filter:drop-shadow(0 0 9px rgba(224,82,91,.18)); }
+main article.group.rounded-2xl, main article.group { border-color:rgba(190,220,216,.12); box-shadow:0 14px 34px rgba(0,0,0,.14); }
+main article.group.rounded-2xl:hover, main article.group:hover { border-color:rgba(224,82,91,.4); box-shadow:0 18px 40px rgba(0,0,0,.24); }
+/* Buttons, inputs and navigation */
+button, a { -webkit-tap-highlight-color:transparent; }
+input,textarea,select { color-scheme:dark; }
+header.sticky { backdrop-filter:blur(22px) saturate(145%); }
+header.sticky nav button { min-height:40px; }
+header.sticky nav button:focus-visible, button:focus-visible, a:focus-visible { outline:2px solid #f07880; outline-offset:3px; }
+.mc-primary-button { min-height:44px; padding-inline:22px; }
+footer { background:linear-gradient(180deg,rgba(12,21,26,.96),#090e12) !important; }
+footer .inline-flex.items-center.gap-2 { border-color:rgba(131,207,195,.2); background:rgba(131,207,195,.07); color:#9bd8ce; }
+/* Reduced-motion and small-screen tuning */
+@media (max-width:768px) {
+  .mc-hero { min-height:640px !important; }
+  .mc-hero > .relative.z-10 { padding-top:8rem; padding-bottom:3.25rem; }
+  main > section { margin-top:2.5rem; margin-bottom:2.5rem; }
+}
+@media (max-width:480px) {
+  .mc-hero { min-height:600px !important; }
+  .mc-hero h1 { font-size:2.35rem; line-height:1.15; }
+  .mc-brand-mark { width:36px; height:36px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .mc-brand-mark,.group.relative.flex.flex-col.rounded-2xl.overflow-hidden.bg-zinc-900\/80 img { transition:none !important; }
+}
