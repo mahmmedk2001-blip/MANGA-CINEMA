@@ -2056,9 +2056,7 @@ export default function App() {
             onClick={() => navigate("home")}
             className="flex items-center gap-2.5 text-xl font-black tracking-wider text-white shrink-0"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-red-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
-              <Film className="w-5 h-5 text-zinc-950" />
-            </div>
+            <div className="mc-brand-mark"><img src="/favicon.svg" alt="" width="40" height="40" /></div>
             <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-white bg-clip-text text-transparent">
               MANGA CINEMA
             </span>

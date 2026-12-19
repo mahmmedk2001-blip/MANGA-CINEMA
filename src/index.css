@@ -103,3 +103,15 @@ body { background-image: radial-gradient(ellipse at 50% -18%, rgba(131, 207, 195
 .mc-faq-card[open] { border-color: rgba(224,82,91,.42); background: linear-gradient(120deg, rgba(63,39,47,.62), rgba(18,30,37,.94)); }
 .mc-faq-number { color: #ef858b; }
 .mc-faq-card[open] .mc-faq-plus { background: rgba(224,82,91,.14); color: #f29aa0; }
+/* MANGA CINEMA visual identity refresh */
+.mc-brand-mark { width:40px; height:40px; flex:none; overflow:hidden; border-radius:13px; box-shadow:0 7px 22px rgba(224,82,91,.18),0 0 0 1px rgba(255,255,255,.09); transition:transform .22s ease,box-shadow .22s ease; }
+.mc-brand-mark img { display:block; width:100%; height:100%; }
+.mc-brand-mark:hover { transform:translateY(-2px) rotate(-3deg); box-shadow:0 10px 28px rgba(224,82,91,.28),0 0 0 1px rgba(224,82,91,.35); }
+header.sticky { background:rgba(13,22,28,.88) !important; border-bottom-color:rgba(180,229,220,.12) !important; box-shadow:0 10px 35px rgba(0,0,0,.12); }
+header.sticky nav button { position:relative; }
+header.sticky nav button[aria-current="page"] { background:rgba(224,82,91,.13); color:#f08a91; }
+header.sticky nav button:hover { background:rgba(255,255,255,.055); }
+.mc-primary-button, .mc-settings-icon, .mc-live-badge { transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+.mc-primary-button:hover { transform:translateY(-1px); box-shadow:0 12px 28px rgba(189,53,70,.25); }
+:focus-visible { outline-color:#ef858b; }
+::selection { background:rgba(224,82,91,.35); color:#fff; }
