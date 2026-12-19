@@ -1,4 +1,4 @@
-import { getApp, getApps, initializeApp } from 'firebase/app';
+﻿import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
   getAuth,
   GoogleAuthProvider,
@@ -18,7 +18,7 @@ import {
   orderBy,
   query,
   serverTimestamp
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 
 const firebaseConfig = {
@@ -68,3 +68,4 @@ export {
   signInWithPopup,
   signOut
 };
+

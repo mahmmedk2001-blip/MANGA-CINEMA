@@ -10,3 +10,34 @@ img { max-width: 100%; }
 ::selection { background: rgba(245, 158, 11, .35); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .animate-fadeIn { animation: fadeIn .28s ease-out both; }
+/* Cinematic polish + accessible interaction states */
+:root {
+  --mc-bg: #09090b;
+  --mc-surface: rgba(24, 24, 27, .82);
+  --mc-line: rgba(255, 255, 255, .09);
+  --mc-accent: #f59e0b;
+}
+body {
+  background-image: radial-gradient(ellipse at 50% -18%, rgba(245, 158, 11, .075), transparent 48%);
+  background-attachment: fixed;
+}
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+:focus-visible {
+  outline: 2px solid var(--mc-accent);
+  outline-offset: 3px;
+  border-radius: 5px;
+}
+::selection { color: #fff; background: rgba(245, 158, 11, .42); }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: #09090b; }
+::-webkit-scrollbar-thumb { background: #3f3f46; border: 2px solid #09090b; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #71717a; }
+img { color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  a, button, input, textarea, select { transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+  button:active { transform: scale(.985); }
+  .animate-fadeIn { animation-duration: .36s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
