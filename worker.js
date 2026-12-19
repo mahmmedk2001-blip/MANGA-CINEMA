@@ -115,12 +115,8 @@ export default {
     }
     if (url.pathname === "/sitemap.xml") {
       const siteUrl = (env.SITE_URL || url.origin).replace(/\/+$/, "");
-      const lastmod = new Date().toISOString().slice(0, 10);
-      const xml = '<?xml version="1.0" encoding="UTF-8"?>' +
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        '<url><loc>' + siteUrl + '/</loc><lastmod>' + lastmod + '</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>' +
-        '</urlset>';
-      return responseWithSecurity(new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } }));
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${siteUrl}/</loc>\n  </url>\n</urlset>`;
+      return new Response(xml, { status: 200, headers: { "Content-Type": "application/xml", "Cache-Control": "no-cache, no-store, must-revalidate", "X-Content-Type-Options": "nosniff" } });
     }
     if (url.pathname === "/ads.txt") {
       const publisherId = (env.ADSENSE_PUBLISHER_ID || "").replace(/^ca-/, "");
@@ -140,5 +136,6 @@ export default {
     return responseWithSecurity(assetResponse);
   }
 };
+
 
 
