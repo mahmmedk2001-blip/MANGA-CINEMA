@@ -823,21 +823,21 @@ export default function App() {
       const saved = localStorage.getItem("manga_cinema_settings");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed === "object") delete parsed.tmdbApiKey;
+        if (parsed && typeof parsed === "object") { delete parsed.tmdbApiKey; if (!parsed.contactEmail || parsed.contactEmail.endsWith(".example")) parsed.contactEmail = "mahmmedk2001@gmail.com"; }
         return parsed;
       }
       return {
             adsEnabled: false,
             publisherId: "", // Empty placeholder by default for AdSense compliance
             seoTitle: "MANGA CINEMA - اكتشف أحدث الأفلام والمسلسلات والنجوم",
-            contactEmail: "contact@mangacinema.example"
+            contactEmail: "mahmmedk2001@gmail.com"
           };
     } catch {
       return {
         adsEnabled: false,
         publisherId: "",
         seoTitle: "MANGA CINEMA",
-        contactEmail: "contact@mangacinema.example"
+        contactEmail: "mahmmedk2001@gmail.com"
       };
     }
   });
@@ -1958,12 +1958,19 @@ export default function App() {
       {contactSent ? (
         <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 text-emerald-300 flex items-center gap-3">
           <CheckCircle2 className="w-6 h-6 shrink-0" />
-          <p>{lang === "ar" ? "تم استلام رسالتك بنجاح! سنرد عليك في أقرب وقت." : "Your message has been sent successfully!"}</p>
+          <p>{lang === "ar" ? "تم استلام رسالتك بنجاح! سنرد عليك في أقرب وقت." : "Your email app has opened. Press Send to deliver your message."}</p>
         </div>
       ) : (
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            const data = new FormData(e.currentTarget);
+            const name = String(data.get("name") || "").trim();
+            const sender = String(data.get("email") || "").trim();
+            const message = String(data.get("message") || "").trim();
+            const subject = encodeURIComponent("MANGA CINEMA Contact: " + name);
+            const body = encodeURIComponent("Name: " + name + "\nReply email: " + sender + "\n\n" + message);
+            window.location.href = "mailto:" + siteSettings.contactEmail + "?subject=" + subject + "&body=" + body;
             setContactSent(true);
           }}
           className="bg-zinc-900 border border-zinc-800 p-6 sm:p-8 rounded-3xl space-y-4"
