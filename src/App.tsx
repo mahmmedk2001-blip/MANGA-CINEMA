@@ -2200,11 +2200,16 @@ export default function App() {
                 { id: "people", label: t.nav.people },
                 { id: "news", label: t.nav.news },
                 { id: "watchlist", label: t.nav.watchlist },
+                { id: "settings", label: lang === "ar" ? "الإعدادات" : "Settings" },
                 { id: "admin", label: t.nav.admin }
               ].map((item) => (
                 <button
                   key={item.id}
-                  onClick={() => navigate(item.id)}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    if (item.id === "settings") setSettingsOpen(true);
+                    else navigate(item.id);
+                  }}
                   className="px-3 py-2.5 rounded-xl bg-zinc-900 text-start text-sm font-semibold text-zinc-200"
                 >
                   {item.label}
