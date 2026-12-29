@@ -626,10 +626,9 @@ function mapTMDBMedia(item, mediaType, language, category = "popular") {
 const AdSlot = ({ settings, slotName, t }) => {
   const client = import.meta.env.VITE_ADSENSE_CLIENT || "";
   const cmpReady = import.meta.env.VITE_ADSENSE_CMP_READY === "true";
-  const slot = slotName.includes("Home")
-    ? (import.meta.env.VITE_ADSENSE_SLOT_HOME || "")
-    : (import.meta.env.VITE_ADSENSE_SLOT_DETAIL || "");
-  const ready = Boolean(settings.adsEnabled && client.startsWith("ca-pub-") && slot && cmpReady);
+  const adsApproved = import.meta.env.VITE_ADSENSE_ENABLED === "true";
+  const slot = import.meta.env.VITE_ADSENSE_SLOT_ARTICLE || "";
+  const ready = Boolean(adsApproved && settings.adsEnabled && client.startsWith("ca-pub-") && slot && cmpReady);
 
   useEffect(() => {
     if (!ready) return;
@@ -650,7 +649,7 @@ const AdSlot = ({ settings, slotName, t }) => {
     }
   }, [ready, client, slot]);
 
-  if (!settings.adsEnabled) return null;
+  if (!adsApproved || !settings.adsEnabled) return null;
   if (!ready) {
     return (
       <div className="w-full my-8 px-4 sm:px-0">
@@ -1462,7 +1461,6 @@ export default function App() {
       </section>
 
       {/* SAFE ADSENSE SLOT (Far from player & nav buttons) */}
-      <AdSlot settings={siteSettings} slotName="Home Feed Banner" t={t} />
 
       {/* TV SERIES */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1689,7 +1687,6 @@ export default function App() {
             </section>
           )}
 
-          <AdSlot settings={siteSettings} slotName="Movie Detail Page" t={t} />
 
           {/* Similar Titles */}
           <section>
@@ -2390,6 +2387,7 @@ export default function App() {
             <p className="text-zinc-300 leading-loose text-lg">
               {lang === "ar" ? selectedArticle.content_ar : selectedArticle.content_en}
             </p>
+            <AdSlot settings={siteSettings} slotName="Editorial Article" t={t} />
           </div>
         ) : route === "watchlist" ? (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
