@@ -806,6 +806,7 @@ export default function App() {
   const [route, setRoute] = useState(() => {
     const path = window.location.pathname.replace(/\/+$/, "") || "/";
     const page = path.split("/").filter(Boolean)[0] || "home";
+    if (page === "article") return "article";
     const publicRoutes = ["home", "movies", "tv", "people", "news", "watchlist", "about", "contact", "privacy", "terms", "dmca", "credits"];
     return publicRoutes.includes(page) ? page : "home";
   }); // URL-aware public routes
@@ -890,12 +891,38 @@ export default function App() {
     const routeTitle = route === "home" ? (lang === "ar" ? "اكتشف الأفلام والمسلسلات" : "Discover Movies & TV") :
       route === "movies" ? t.nav.movies : route === "tv" ? t.nav.tv :
       route === "people" ? t.nav.people : route === "news" ? t.nav.news :
+      route === "article" && selectedArticle ? (lang === "ar" ? selectedArticle.title_ar : selectedArticle.title_en) :
       route === "detail" && selectedItem ? (lang === "ar" ? selectedItem.title_ar : selectedItem.title_en) :
       route === "person" && selectedPerson ? (lang === "ar" ? selectedPerson.name_ar : selectedPerson.name) : t.brand;
     document.title = routeTitle + " | MANGA CINEMA";
-    const description = lang === "ar"
-      ? "اكتشف الأفلام والمسلسلات والنجوم، وتعرّف على التقييمات والتريلرات والمقالات السينمائية."
-      : "Discover movies, TV shows, cast, ratings, official trailers and original cinema articles.";
+    const routeDescriptions = lang === "ar" ? {
+      home: "اكتشف أفلامًا ومسلسلات جديدة، تعرّف على النجوم، وشاهد التريلرات الرسمية واقرأ مقالات سينمائية أصلية.",
+      movies: "استكشف كتالوج الأفلام وتصفّح الأعمال حسب النوع والتقييم، مع معلومات وتريلرات رسمية.",
+      tv: "اكتشف المسلسلات وتعرّف على تفاصيلها وطاقم العمل والتريلرات المتاحة.",
+      people: "تعرّف على ممثلي وصنّاع السينما واكتشف الأعمال المرتبطة بهم.",
+      news: "اقرأ مقالات MANGA CINEMA الأصلية عن السينما وصناعة الأفلام وتجربة المشاهدة.",
+      about: "اعرف قصة MANGA CINEMA ومصادر معلومات الأفلام والمسلسلات وسياسة حقوق النشر.",
+      contact: "تواصل مع فريق MANGA CINEMA للاستفسارات والاقتراحات وطلبات حقوق النشر.",
+      privacy: "اقرأ سياسة الخصوصية وملفات الارتباط وخيارات الخصوصية في MANGA CINEMA.",
+      terms: "راجع شروط استخدام منصة MANGA CINEMA وحدود المحتوى والخدمات المقدمة.",
+      dmca: "أرسل بلاغًا عن حقوق نشر أو طلب إزالة محتوى إلى MANGA CINEMA.",
+      credits: "مصادر البيانات والاعتمادات المستخدمة في منصة MANGA CINEMA.",
+      article: selectedArticle?.excerpt_ar || "مقال سينمائي من فريق تحرير MANGA CINEMA."
+    } : {
+      home: "Discover movies and TV shows, explore cast, watch official trailers, and read original cinema articles.",
+      movies: "Explore the movie catalog by genre and rating, with film details and available official trailers.",
+      tv: "Discover TV shows, review series details and cast, and find available official trailers.",
+      people: "Explore cinema cast and creators and discover the titles connected to them.",
+      news: "Read original MANGA CINEMA articles about film craft, cinema technology, and movie discovery.",
+      about: "Learn about MANGA CINEMA, its catalog sources, and its copyright practices.",
+      contact: "Contact MANGA CINEMA with questions, suggestions, or copyright requests.",
+      privacy: "Read the MANGA CINEMA privacy, cookie, and privacy-choice information.",
+      terms: "Review the MANGA CINEMA terms of use and the limits of its services.",
+      dmca: "Send a copyright notice or content removal request to MANGA CINEMA.",
+      credits: "Review the data sources and credits used by MANGA CINEMA.",
+      article: selectedArticle?.excerpt_en || "A cinema article from the MANGA CINEMA editorial team."
+    };
+    const description = routeDescriptions[route] || routeDescriptions.home;
     let descriptionTag = document.querySelector('meta[name="description"]');
     if (!descriptionTag) {
       descriptionTag = document.createElement("meta");
@@ -903,11 +930,51 @@ export default function App() {
       document.head.appendChild(descriptionTag);
     }
     descriptionTag.setAttribute("content", description);
+    const robotsTag = document.querySelector('meta[name="robots"]');
+    if (robotsTag) robotsTag.setAttribute("content", route === "admin" || route === "watchlist" ? "noindex,nofollow" : "index,follow,max-image-preview:large");
+    const canonicalPath = route === "article" && selectedArticle
+      ? "/article/" + encodeURIComponent(String(selectedArticle.id))
+      : route === "home" || route === "detail" || route === "person" ? "/" : "/" + route;
+    const canonicalUrl = "https://manga-cinema.vercel.app" + canonicalPath;
+    let canonicalTag = document.querySelector('link[rel="canonical"]');
+    if (!canonicalTag) {
+      canonicalTag = document.createElement("link");
+      canonicalTag.setAttribute("rel", "canonical");
+      document.head.appendChild(canonicalTag);
+    }
+    canonicalTag.setAttribute("href", canonicalUrl);
     const ogTitle = document.querySelector('meta[property="og:title"]');
     if (ogTitle) ogTitle.setAttribute("content", document.title);
     const ogDescription = document.querySelector('meta[property="og:description"]');
     if (ogDescription) ogDescription.setAttribute("content", description);
-  }, [lang, isRTL, route, selectedItem, selectedPerson, t.brand, t.nav]);
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute("content", canonicalUrl);
+    const ogType = document.querySelector('meta[property="og:type"]');
+    if (ogType) ogType.setAttribute("content", route === "article" && selectedArticle ? "article" : "website");
+    const ogImage = document.querySelector('meta[property="og:image"]');
+    const articleImage = route === "article" && selectedArticle ? selectedArticle.image : null;
+    if (ogImage && articleImage) ogImage.setAttribute("content", articleImage);
+    let articleSchema = document.querySelector<HTMLScriptElement>('script[data-manga-article-schema="true"]');
+    if (route === "article" && selectedArticle) {
+      if (!articleSchema) {
+        articleSchema = document.createElement("script");
+        articleSchema.type = "application/ld+json";
+        articleSchema.dataset.mangaArticleSchema = "true";
+        document.head.appendChild(articleSchema);
+      }
+      articleSchema.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: lang === "ar" ? selectedArticle.title_ar : selectedArticle.title_en,
+        description: description,
+        datePublished: selectedArticle.date,
+        author: { "@type": "Organization", name: selectedArticle.author || "MANGA CINEMA Editorial" },
+        publisher: { "@type": "Organization", name: "MANGA CINEMA", url: "https://manga-cinema.vercel.app/" },
+        mainEntityOfPage: canonicalUrl,
+        ...(articleImage ? { image: articleImage } : {})
+      });
+    } else if (articleSchema) articleSchema.remove();
+  }, [lang, isRTL, route, selectedItem, selectedPerson, selectedArticle, t.brand, t.nav]);
 
   useEffect(() => {
     try {
@@ -1104,22 +1171,38 @@ export default function App() {
 
   const openArticle = (article) => {
     setSelectedArticle(article);
+    const path = "/article/" + encodeURIComponent(String(article.id));
+    if (window.location.pathname !== path) window.history.pushState({ route: "article", articleId: article.id }, "", path);
     setRoute("article");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  useEffect(() => {
+    if (route !== "article" || selectedArticle) return;
+    const articleId = decodeURIComponent(window.location.pathname.split("/").filter(Boolean)[1] || "");
+    if (!articleId) return;
+    const article = articles.find((item) => String(item.id) === articleId);
+    if (article) setSelectedArticle(article);
+  }, [route, selectedArticle, articles]);
 
   useEffect(() => {
     const handleRoutePop = () => {
-      const page = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/")[0] || "home";
+      const parts = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
+      const page = parts[0] || "home";
       const publicRoutes = ["home", "movies", "tv", "people", "news", "watchlist", "about", "contact", "privacy", "terms", "dmca", "credits"];
       closeTrailer();
       setSettingsOpen(false);
+      if (page === "article") {
+        const articleId = decodeURIComponent(parts[1] || "");
+        setSelectedArticle(articles.find((item) => String(item.id) === articleId) || null);
+        setRoute("article");
+        return;
+      }
       setRoute(publicRoutes.includes(page) ? page : "home");
     };
     window.addEventListener("popstate", handleRoutePop);
     return () => window.removeEventListener("popstate", handleRoutePop);
-  }, []);
+  }, [articles]);
   const navigate = (target) => {
     closeTrailer();
     setSettingsOpen(false);
@@ -1510,9 +1593,9 @@ export default function App() {
           {articles.slice(0, 3).map((art) => (
             <article
               key={art.id}
-              onClick={() => openArticle(art)}
-              className="group rounded-2xl overflow-hidden bg-zinc-900/70 border border-zinc-800 hover:border-amber-500/40 transition-all cursor-pointer flex flex-col"
+              className="group rounded-2xl overflow-hidden bg-zinc-900/70 border border-zinc-800 hover:border-amber-500/40 transition-all"
             >
+              <a href={`/article/${encodeURIComponent(String(art.id))}`} onClick={(event) => { event.preventDefault(); openArticle(art); }} className="block h-full">
               <div className="aspect-video overflow-hidden bg-zinc-800">
                 <img
                   src={art.image || "/images/poster-fallback.svg"}
@@ -1539,6 +1622,7 @@ export default function App() {
                   {isRTL ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
                 </span>
               </div>
+              </a>
             </article>
           ))}
         </div>
@@ -2351,15 +2435,20 @@ export default function App() {
               {articles.map((art) => (
                 <article
                   key={art.id}
-                  onClick={() => openArticle(art)}
-                  className="rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 hover:border-amber-500/40 cursor-pointer transition-all"
+                  className="rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 hover:border-amber-500/40 transition-all"
                 >
-                  <img src={art.image || "/images/poster-fallback.svg"} alt={art.title_ar} className="w-full aspect-video object-cover" />
-                  <div className="p-5 space-y-2">
-                    <span className="text-xs text-amber-400 font-bold">{art.date}</span>
-                    <h3 className="font-bold text-white">{lang === "ar" ? art.title_ar : art.title_en}</h3>
-                    <p className="text-sm text-zinc-400">{lang === "ar" ? art.excerpt_ar : art.excerpt_en}</p>
-                  </div>
+                  <a
+                    href={`/article/${encodeURIComponent(String(art.id))}`}
+                    onClick={(event) => { event.preventDefault(); openArticle(art); }}
+                    className="block h-full cursor-pointer"
+                  >
+                    <img src={art.image || "/images/poster-fallback.svg"} alt={lang === "ar" ? art.title_ar : art.title_en} className="w-full aspect-video object-cover" />
+                    <div className="p-5 space-y-2">
+                      <span className="text-xs text-amber-400 font-bold">{art.date}</span>
+                      <h2 className="font-bold text-white">{lang === "ar" ? art.title_ar : art.title_en}</h2>
+                      <p className="text-sm text-zinc-400">{lang === "ar" ? art.excerpt_ar : art.excerpt_en}</p>
+                    </div>
+                  </a>
                 </article>
               ))}
             </div>
