@@ -761,6 +761,10 @@ const SkeletonRow = () => (
 
 // YouTube Embed Modal: create the iframe only after a valid trailer is found.
 const TrailerModal = ({ trailerId, title, onClose, t, loading, error, lang }) => {
+  const playerRef = useRef(null);
+  useEffect(() => () => {
+    if (playerRef.current) playerRef.current.src = "about:blank";
+  }, []);
   if (!loading && !trailerId && !error) return null;
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-md p-3 sm:p-6 animate-fadeIn" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
@@ -781,7 +785,7 @@ const TrailerModal = ({ trailerId, title, onClose, t, loading, error, lang }) =>
               <p className="text-zinc-200 font-semibold">{lang === "ar" ? "بنبحث عن التريلر الرسمي..." : "Finding the official trailer..."}</p>
             </div>
           ) : trailerId ? (
-            <iframe className="absolute inset-0 w-full h-full" src={"https://www.youtube-nocookie.com/embed/" + trailerId + "?autoplay=1&rel=0&modestbranding=1"} title={title} frameBorder="0" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+            <iframe ref={playerRef} className="absolute inset-0 w-full h-full" src={"https://www.youtube-nocookie.com/embed/" + trailerId + "?autoplay=1&rel=0&modestbranding=1"} title={title} frameBorder="0" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
           ) : (
             <div className="text-center p-8 max-w-md">
               <Film className="w-12 h-12 text-zinc-700 mx-auto mb-3" />
@@ -817,6 +821,7 @@ export default function App() {
 
   const [trailerModal, setTrailerModal] = useState({ open: false, id: null, title: "", loading: false, error: false });
   const trailerRequestRef = useRef(0);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [liveCatalog, setLiveCatalog] = useState([]);
   const [liveTV, setLiveTV] = useState([]);
@@ -1048,7 +1053,11 @@ export default function App() {
   const heroMovies = useMemo(() => { const candidates = allMovies.filter((movie) => movie.backdrop_path && movie.title_en); return (candidates.length ? candidates : SEED_MOVIES).slice(0, 8); }, [allMovies]);
   const [heroIndex, setHeroIndex] = useState(0);
   useEffect(() => { setHeroIndex(0); }, [heroMovies.length]);
-  useEffect(() => { if (!siteSettings.heroAutoRotate || heroMovies.length < 2) return; const timer = window.setInterval(() => setHeroIndex((current) => (current + 1) % heroMovies.length), Math.max(4, Number(siteSettings.heroIntervalSeconds) || 7) * 1000); return () => window.clearInterval(timer); }, [heroMovies.length, siteSettings.heroAutoRotate, siteSettings.heroIntervalSeconds]);
+  useEffect(() => {
+    if (!siteSettings.heroAutoRotate || heroMovies.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setHeroIndex((current) => (current + 1) % heroMovies.length), Math.max(4, Number(siteSettings.heroIntervalSeconds) || 7) * 1000);
+    return () => window.clearInterval(timer);
+  }, [heroMovies.length, siteSettings.heroAutoRotate, siteSettings.heroIntervalSeconds]);
   const heroMovie = heroMovies[heroIndex % heroMovies.length] || SEED_MOVIES[0];
 
   const filteredByGenre = useMemo(() => {
@@ -1105,12 +1114,16 @@ export default function App() {
     const handleRoutePop = () => {
       const page = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/")[0] || "home";
       const publicRoutes = ["home", "movies", "tv", "people", "news", "watchlist", "about", "contact", "privacy", "terms", "dmca", "credits"];
+      closeTrailer();
+      setSettingsOpen(false);
       setRoute(publicRoutes.includes(page) ? page : "home");
     };
     window.addEventListener("popstate", handleRoutePop);
     return () => window.removeEventListener("popstate", handleRoutePop);
   }, []);
   const navigate = (target) => {
+    closeTrailer();
+    setSettingsOpen(false);
     const publicRoutes = ["home", "movies", "tv", "people", "news", "watchlist", "about", "contact", "privacy", "terms", "dmca", "credits"];
     const nextPath = publicRoutes.includes(target) && target !== "home" ? "/" + target : "/";
     if (window.location.pathname !== nextPath) window.history.pushState({ route: target }, "", nextPath);
@@ -1151,15 +1164,19 @@ export default function App() {
     setTrailerModal({ open: true, id: null, title, loading: true, error: false });
     let videos = [];
     const languages = lang === "ar" ? ["ar-SA", "en-US"] : ["en-US", "ar-SA"];
-    for (const language of languages) {
-      const response = await fetchFromTMDB(mediaType + "/" + item.id + "/videos", { language });
-      const found = Array.isArray(response?.results) ? response.results : [];
-      videos = found.filter((video) =>
-        video.site === "YouTube" &&
-        /^[A-Za-z0-9_-]{6,}$/.test(video.key || "") &&
-        ["Trailer", "Teaser"].includes(video.type)
-      );
-      if (videos.length) break;
+    try {
+      for (const language of languages) {
+        const response = await fetchFromTMDB(mediaType + "/" + item.id + "/videos", { language });
+        const found = Array.isArray(response?.results) ? response.results : [];
+        videos = found.filter((video) =>
+          video.site === "YouTube" &&
+          /^[A-Za-z0-9_-]{6,}$/.test(video.key || "") &&
+          ["Trailer", "Teaser"].includes(video.type)
+        );
+        if (videos.length) break;
+      }
+    } catch (error) {
+      console.warn("Trailer lookup failed:", error instanceof Error ? error.message : "unknown error");
     }
     videos.sort((a, b) => {
       const score = (video) => (video.type === "Trailer" ? 4 : 0) + (video.official ? 2 : 0) + (video.iso_639_1 === "en" ? 1 : 0);
@@ -1259,7 +1276,7 @@ export default function App() {
   const renderHome = () => (
     <div className="space-y-14 pb-16">
       {/* CINEMATIC HERO SECTION */}
-      <section className="relative min-h-[78vh] w-full flex items-end overflow-hidden mc-hero" aria-roledescription="carousel" aria-label={lang === "ar" ? "??????? ???????" : "Featured titles"}>
+        <section className="relative min-h-[78vh] w-full flex items-end overflow-hidden mc-hero" aria-roledescription="carousel" aria-label={lang === "ar" ? "أفلام مميزة" : "Featured titles"}>
         <div className="mc-hero-ambient" aria-hidden="true" />
         <img
           key={heroMovie.id}
@@ -1341,15 +1358,15 @@ export default function App() {
         </div>
 
         <div className="mc-hero-navigation" dir="ltr">
-          <div className="mc-hero-pagination" role="group" aria-label={lang === "ar" ? "?????? ????? ??????" : "Choose featured title"}>
+          <div className="mc-hero-pagination" role="group" aria-label={lang === "ar" ? "اختيار الفيلم المميز" : "Choose featured title"}>
             {heroMovies.map((movie, index) => (
-              <button key={movie.id} type="button" className={`mc-hero-dot ${index === heroIndex ? "is-active" : ""}`} onClick={() => setHeroIndex(index)} aria-label={lang === "ar" ? `??? ${movie.title_ar}` : `Show ${movie.title_en}`} aria-current={index === heroIndex ? "true" : undefined}><span /></button>
+              <button key={movie.id} type="button" className={`mc-hero-dot ${index === heroIndex ? "is-active" : ""}`} onClick={() => setHeroIndex(index)} aria-label={lang === "ar" ? `عرض ${movie.title_ar}` : `Show ${movie.title_en}`} aria-current={index === heroIndex ? "true" : undefined}><span /></button>
             ))}
           </div>
           <div className="mc-hero-count"><span>{String(heroIndex + 1).padStart(2, "0")}</span><i />{String(heroMovies.length).padStart(2, "0")}</div>
           <div className="mc-hero-arrows">
-            <button type="button" onClick={() => setHeroIndex((heroIndex - 1 + heroMovies.length) % heroMovies.length)} aria-label={lang === "ar" ? "??????" : "Previous featured title"}><ChevronLeft /></button>
-            <button type="button" onClick={() => setHeroIndex((heroIndex + 1) % heroMovies.length)} aria-label={lang === "ar" ? "??????" : "Next featured title"}><ChevronRight /></button>
+            <button type="button" onClick={() => setHeroIndex((heroIndex - 1 + heroMovies.length) % heroMovies.length)} aria-label={lang === "ar" ? "الفيلم السابق" : "Previous featured title"}><ChevronLeft /></button>
+            <button type="button" onClick={() => setHeroIndex((heroIndex + 1) % heroMovies.length)} aria-label={lang === "ar" ? "الفيلم التالي" : "Next featured title"}><ChevronRight /></button>
           </div>
         </div>
       </section>
@@ -2148,9 +2165,10 @@ export default function App() {
             </button>
 
             <button
-              onClick={() => navigate("admin")}
+              onClick={() => setSettingsOpen(true)}
               className="hidden sm:flex p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-amber-400"
-              title={t.nav.admin}
+              title={lang === "ar" ? "إعدادات الموقع" : "Site settings"}
+              aria-label={lang === "ar" ? "إعدادات الموقع" : "Site settings"}
             >
               <Settings className="w-4 h-4" />
             </button>
@@ -2182,11 +2200,16 @@ export default function App() {
                 { id: "people", label: t.nav.people },
                 { id: "news", label: t.nav.news },
                 { id: "watchlist", label: t.nav.watchlist },
+                { id: "settings", label: lang === "ar" ? "الإعدادات" : "Settings" },
                 { id: "admin", label: t.nav.admin }
               ].map((item) => (
                 <button
                   key={item.id}
-                  onClick={() => navigate(item.id)}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    if (item.id === "settings") setSettingsOpen(true);
+                    else navigate(item.id);
+                  }}
                   className="px-3 py-2.5 rounded-xl bg-zinc-900 text-start text-sm font-semibold text-zinc-200"
                 >
                   {item.label}
@@ -2464,6 +2487,26 @@ export default function App() {
       </footer>
 
       {/* YOUTUBE TRAILER MODAL */}
+      {settingsOpen && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" onClick={() => setSettingsOpen(false)} role="dialog" aria-modal="true" aria-labelledby="public-settings-title">
+          <section className="w-full max-w-lg rounded-2xl border border-zinc-700 bg-zinc-950 p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4">
+              <div><p className="text-xs font-bold tracking-[.2em] text-amber-400">MANGA CINEMA</p><h2 id="public-settings-title" className="mt-2 text-2xl font-black text-white">{lang === "ar" ? "الإعدادات" : "Settings"}</h2><p className="mt-1 text-sm text-zinc-400">{lang === "ar" ? "خصص تجربة التصفح وافتح صفحات المنصة." : "Customize your browsing experience and explore the site."}</p></div>
+              <button type="button" onClick={() => setSettingsOpen(false)} className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-white" aria-label={lang === "ar" ? "إغلاق" : "Close"}><X className="h-5 w-5" /></button>
+            </div>
+            <label className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 text-sm text-zinc-200">
+              <span>{lang === "ar" ? "تشغيل أفلام الواجهة تلقائيًا" : "Auto-rotate featured titles"}</span>
+              <input type="checkbox" checked={siteSettings.heroAutoRotate !== false} onChange={(event) => setSiteSettings({ ...siteSettings, heroAutoRotate: event.target.checked })} className="h-5 w-5 accent-amber-500" />
+            </label>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <button type="button" onClick={() => navigate("about")} className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm font-bold text-white hover:border-amber-500/60">{lang === "ar" ? "من نحن" : "About us"}</button>
+              <button type="button" onClick={() => navigate("privacy")} className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm font-bold text-white hover:border-amber-500/60">{lang === "ar" ? "الخصوصية" : "Privacy"}</button>
+              <button type="button" onClick={() => navigate("contact")} className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm font-bold text-white hover:border-amber-500/60">{lang === "ar" ? "تواصل معنا" : "Contact"}</button>
+              <button type="button" onClick={() => { setSettingsOpen(false); navigate("admin"); }} className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm font-bold text-amber-300 hover:bg-amber-500/20">{lang === "ar" ? "لوحة الإدارة" : "Admin panel"}</button>
+            </div>
+          </section>
+        </div>
+      )}
       {trailerModal.open && (
         <TrailerModal
           trailerId={trailerModal.id}
